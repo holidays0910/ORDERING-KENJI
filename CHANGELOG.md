@@ -7,6 +7,10 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.0.2 — 2026-12-02
+- Super Admin: Firebase Usage — totoong Firestore reads/writes/deletes ngayong araw laban sa libreng limit, may 6-araw na kasaysayan. Kailangan ng setup ng `Usage_Apps_Script.gs`.
+- firestore.rules: `usage_config` ay para sa Super Admin lang.
+
 ## 1.0.1 — 2026-12-02
 - Bagong footer: copyright, Developed by Renz Aldrin Gomez, bersyon.
 - Contact buttons ng developer (Instagram, Facebook, X, Telegram, Viber, YouTube) — lalabas kapag nilagyan ng link sa `footer.js`.

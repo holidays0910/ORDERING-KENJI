@@ -519,9 +519,9 @@ allow create: if signedIn() && id.matches('ERR-[A-Z0-9]{6}-[A-Z0-9]{3}') && requ
 allow read, update, delete: if isAdmin();
 }
 match /system_settings/{id} {
-allow read: if activeAny();
-allow write: if (isAdmin() && id != 'super_admins' && id != 'menu_visibility' && id != 'loan_config' && id != 'security_policy' && id != 'maintenance' && id != 'developer')
-|| ((id == 'super_admins' || id == 'menu_visibility' || id == 'loan_config' || id == 'security_policy' || id == 'maintenance' || id == 'developer') && isSuperAdmin())
+allow read: if (activeAny() && id != 'usage_config') || (id == 'usage_config' && isSuperAdmin());
+allow write: if (isAdmin() && id != 'super_admins' && id != 'menu_visibility' && id != 'loan_config' && id != 'security_policy' && id != 'maintenance' && id != 'developer' && id != 'usage_config')
+|| ((id == 'super_admins' || id == 'menu_visibility' || id == 'loan_config' || id == 'security_policy' || id == 'maintenance' || id == 'developer' || id == 'usage_config') && isSuperAdmin())
 || (isCommissary() && id == 'invoice_sequence')
 || (id == 'loan_template' && canEdit('loans'))
 || (id == 'leave_defaults' && canEdit('employees'))
