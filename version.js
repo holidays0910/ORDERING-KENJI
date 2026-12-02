@@ -5,8 +5,12 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var LOG = [
+    { v: '1.0.1', d: '2026-12-02', n: [
+      'Bagong footer: copyright, Developed by Renz Aldrin Gomez, bersyon.',
+      'Contact buttons ng developer (Instagram, Facebook, X, Telegram, Viber, YouTube) — lalabas kapag nilagyan ng link.'
+    ] },
     { v: '1.0.0', d: '2026-12-02', n: [
       'Unang opisyal na bersyon (baseline).',
       'Messenger: folders at miyembro, Telegram-style profile, QR, story editor (30s video).',

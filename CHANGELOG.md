@@ -7,6 +7,10 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.0.1 — 2026-12-02
+- Bagong footer: copyright, Developed by Renz Aldrin Gomez, bersyon.
+- Contact buttons ng developer (Instagram, Facebook, X, Telegram, Viber, YouTube) — lalabas kapag nilagyan ng link sa `footer.js`.
+
 ## 1.0.0 — 2026-12-02
 - Unang opisyal na bersyon (baseline).
 - Messenger: folders at miyembro, Telegram-style profile, QR, story editor (30s video).
