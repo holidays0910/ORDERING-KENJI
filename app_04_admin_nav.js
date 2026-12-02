@@ -113,12 +113,16 @@ function switchAdminView(viewName) {
     const el = document.getElementById('view-admin-prime'); if (el) el.style.display = 'block'; if (typeof loadPrime === 'function') loadPrime();
   } else if (viewName === 'security') {
     const el = document.getElementById('view-admin-security'); if (el) el.style.display = 'block'; if (typeof loadSecurity === 'function') loadSecurity();
+  } else if (viewName === 'acx') {
+    const el = document.getElementById('view-admin-acx'); if (el) el.style.display = 'block'; if (typeof loadAcx === 'function') loadAcx();
   } else if (viewName === 'acct') {
     const el = document.getElementById('view-admin-acct'); if (el) el.style.display = 'block'; if (typeof loadAcct === 'function') loadAcct();
   } else if (viewName === 'loans') {
     const el = document.getElementById('view-admin-loans'); if (el) el.style.display = 'block'; if (typeof loadLoans === 'function') loadLoans();
   } else if (viewName === 'tickets') {
     const el = document.getElementById('view-admin-tickets'); if (el) el.style.display = 'block'; if (typeof loadTickets === 'function') loadTickets();
+  } else if (viewName === 'hrx') {
+    const el = document.getElementById('view-admin-hrx'); if (el) el.style.display = 'block'; if (typeof loadHrx === 'function') loadHrx();
   } else if (viewName === 'hrexam') {
     const el = document.getElementById('view-admin-hrexam'); if (el) el.style.display = 'block'; if (typeof loadHrExam === 'function') loadHrExam();
   } else if (viewName === 'lst') {

@@ -75,6 +75,7 @@ const ACCESS_MODULES = [
   { key: 'pos',            label: '🛒 POS (Cashier, Menu, Events, Members)', group: 'Branch Operations' },
   { key: 'lst',            label: '🗓️ LST Management (Schedule/Manning)', group: 'Branch Operations' },
   { key: 'loans',          label: '🏦 Loan Management (Employee Loans)', group: 'Human Resources' },
+  { key: 'hrx',            label: '🧑‍💼 HR Tools (Dashboard, 13th Month, 2316, Performance…)', group: 'Human Resources' },
   { key: 'hrexam',         label: '📝 Recruitment Exam / Survey (HR)', group: 'Human Resources' },
   { key: 'tickets',        label: '🎫 Tickets / Workflow (Kanban)', group: 'Overview' },
   { key: 'payroll',         label: '💸 Payroll / Payslip (HR)',  group: 'Human Resources' },

@@ -143,6 +143,9 @@
       <a href="javascript:void(0)" onclick="switchAdminView('hrexam'); setActiveMenu(this)" class="menu-item" data-module="hrexam">
         <i>📝</i> Recruitment Exam
       </a>
+      <a href="javascript:void(0)" onclick="switchAdminView('hrx'); setActiveMenu(this)" class="menu-item" data-module="hrx">
+        <i>🧑‍💼</i> HR Tools
+      </a>
       
       <div class="menu-category">Finance &amp; Accounting</div>
       <a href="javascript:void(0)" onclick="switchAdminView('finance'); setActiveMenu(this)" class="menu-item" data-module="finance">
@@ -150,6 +153,9 @@
       </a>
       <a href="javascript:void(0)" onclick="switchAdminView('acct'); setActiveMenu(this)" class="menu-item" data-module="acct">
         <i>📚</i> Accounting (Books)
+      </a>
+      <a href="javascript:void(0)" onclick="switchAdminView('acx'); setActiveMenu(this)" class="menu-item" data-module="acct">
+        <i>🧮</i> Accounting Tools
       </a>
       <a href="javascript:void(0)" onclick="switchAdminView('ap_invoices'); setActiveMenu(this)" class="menu-item" data-module="ap_invoices">
         <i>🧾</i> A/P Invoices
@@ -777,7 +783,9 @@
     <div id="view-admin-loans" class="admin-view-section" style="display: none;"><div id="loan-root"></div></div>
     <div id="view-admin-tickets" class="admin-view-section" style="display: none;"><div id="tickets-root"></div></div>
     <div id="view-admin-hrexam" class="admin-view-section" style="display: none;"><div id="hrexam-root"></div></div>
+    <div id="view-admin-hrx" class="admin-view-section" style="display: none;"><div id="hrx-root"></div></div>
     <div id="view-admin-acct" class="admin-view-section" style="display: none;"><div id="acct-root"></div></div>
+    <div id="view-admin-acx" class="admin-view-section" style="display: none;"><div id="acx-root"></div></div>
     <div id="view-admin-lst" class="admin-view-section" style="display: none;"><div id="lst-root"></div></div>
     <div id="view-admin-menu_vis" class="admin-view-section" style="display: none;"><div id="menuvis-root"></div></div>
     <div id="view-admin-sessions" class="admin-view-section" style="display: none;"><div id="sessions-root"></div></div>
@@ -1605,8 +1613,10 @@
   <script src="loan.js"></script>
   <script src="tickets.js"></script>
   <script src="exam.js"></script>
+  <script src="hrx.js"></script>
   <script src="golive.js"></script>
   <script src="acct.js"></script>
+  <script src="acx.js"></script>
   <script src="posn.js"></script>
   <script src="prime.js"></script>
   <script src="help.js"></script>
