@@ -1,0 +1,38 @@
+/* version.js — Bersyon ng KusinaERP (MAJOR.MINOR.PATCH, bawat bahagi 0–9).
+   Patakaran: bawat upload/update na may bagong feature o pagbabago = +1 sa PATCH.
+   Kapag 9 na ang PATCH, ang susunod ay MINOR+1 at PATCH=0 (1.0.9 → 1.1.0).
+   Kapag 9 na ang MINOR at PATCH, ang susunod ay MAJOR+1 (1.9.9 → 2.0.0).
+   Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
+   Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
+(function () {
+  var VERSION = '1.0.0';
+  var LOG = [
+    { v: '1.0.0', d: '2026-12-02', n: [
+      'Unang opisyal na bersyon (baseline).',
+      'Messenger: folders at miyembro, Telegram-style profile, QR, story editor (30s video).',
+      'POS: Modifier, VAT/hindi sakop ng discount, open price na may manager PIN.',
+      'Lahat ng pop-up: may Isara, tap sa labas para magsara, tanong kapag may hindi na-save.',
+      'HR Tools: dashboard, birthday, expiring docs, performance, onboarding, training, disciplinary, 13th month, BIR 2316.',
+      'Accounting Tools: BIR calendar, 2550Q, 1601-EQ/QAP/SAWT, 1702Q, 2551Q, books, AP, vouchers, petty cash, fixed assets, cash flow, year-end close, attachments, audit trail, e-invoice JSON.'
+    ] }
+  ];
+  window.KUSINA_VERSION = VERSION; window.KUSINA_CHANGELOG = LOG;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function open() {
+    if (document.getElementById('kv-ov')) return;
+    var o = document.createElement('div'); o.id = 'kv-ov';
+    o.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:1rem;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)';
+    o.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:.8rem;padding:1rem;max-width:460px;width:100%;max-height:85vh;overflow:auto;font:14px/1.45 system-ui,sans-serif"><b style="font-size:1.1rem">KusinaERP v' + esc(VERSION) + '</b>' +
+      LOG.map(function (e) { return '<div style="margin-top:.7rem"><b>v' + esc(e.v) + '</b> <small style="color:#64748b">' + esc(e.d) + '</small><ul style="margin:.25rem 0 0 1.1rem;padding:0">' + e.n.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }).join('') +
+      '<div style="text-align:right;margin-top:.8rem"><button type="button" style="min-height:44px;padding:.5rem 1.2rem;font-size:1rem;border-radius:.5rem;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;cursor:pointer">Isara</button></div></div>';
+    o.addEventListener('click', function (e) { if (e.target === o || e.target.tagName === 'BUTTON') o.remove(); });
+    document.body.appendChild(o);
+  }
+  function badge() {
+    if (document.getElementById('kv-badge') || !document.body) return;
+    var b = document.createElement('div'); b.id = 'kv-badge'; b.textContent = 'v' + VERSION; b.title = 'Ano ang bago?';
+    b.style.cssText = 'position:fixed;left:6px;bottom:4px;z-index:900;font:11px system-ui,sans-serif;color:#64748b;opacity:.65;padding:4px 6px;cursor:pointer;touch-action:manipulation';
+    b.addEventListener('click', open); document.body.appendChild(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', badge); else badge();
+})();

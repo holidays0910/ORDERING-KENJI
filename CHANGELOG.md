@@ -1,0 +1,16 @@
+# KusinaERP — Changelog
+
+**Patakaran sa bersyon (MAJOR.MINOR.PATCH, bawat bahagi 0–9):**
+- Bawat upload/update na may bagong feature o pagbabago → **PATCH +1** (1.0.0 → 1.0.1).
+- Kapag 9 na ang PATCH → **MINOR +1**, PATCH balik sa 0 (1.0.9 → 1.1.0).
+- Kapag 9 na ang MINOR → **MAJOR +1** (1.9.9 → 2.0.0).
+- Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
+- Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
+
+## 1.0.0 — 2026-12-02
+- Unang opisyal na bersyon (baseline).
+- Messenger: folders at miyembro, Telegram-style profile, QR, story editor (30s video).
+- POS: Modifier, VAT / hindi sakop ng discount, open price na may manager PIN.
+- Lahat ng pop-up: may Isara, tap sa labas para magsara, tanong kapag may hindi na-save.
+- HR Tools: dashboard, birthday, expiring docs, performance, onboarding, training, disciplinary, 13th month, BIR 2316.
+- Accounting Tools: BIR calendar, 2550Q, 1601-EQ/QAP/SAWT, 1702Q, 2551Q, books, AP, vouchers, petty cash, fixed assets, cash flow, year-end close, attachments, audit trail, e-invoice JSON.
