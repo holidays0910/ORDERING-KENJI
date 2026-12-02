@@ -5,8 +5,11 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.0.2';
+  var VERSION = '1.0.3';
   var LOG = [
+    { v: '1.0.3', d: '2026-12-02', n: [
+      'POS: kapag walang nailagay na panimulang cash sa pagbubukas ng araw, may lalabas na modal para ilagay agad ang halaga (hindi na alert).'
+    ] },
     { v: '1.0.2', d: '2026-12-02', n: [
       'Super Admin: Firebase Usage — totoong Firestore reads/writes/deletes ngayong araw laban sa libreng limit, may 6-araw na kasaysayan (kailangan ng setup ng Usage_Apps_Script.gs).'
     ] },

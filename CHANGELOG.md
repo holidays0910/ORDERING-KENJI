@@ -7,6 +7,9 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.0.3 — 2026-12-02
+- POS: kapag blangko ang panimulang cash sa pagbubukas ng araw, may modal na agad para ilagay ang halaga (0 kung wala) — hindi na kailangang bumalik at ulitin.
+
 ## 1.0.2 — 2026-12-02
 - Super Admin: Firebase Usage — totoong Firestore reads/writes/deletes ngayong araw laban sa libreng limit, may 6-araw na kasaysayan. Kailangan ng setup ng `Usage_Apps_Script.gs`.
 - firestore.rules: `usage_config` ay para sa Super Admin lang.
