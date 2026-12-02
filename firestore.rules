@@ -723,6 +723,59 @@ allow create: if id.size() >= 16 && id.size() <= 40
 allow update: if posOk() || (isBranch() && siteGuard(resource.data.get('site', '')));
 allow delete: if isAdmin();
 }
+function portalOk(d) { return d.pk is string && d.tok is string && d.tok.size() >= 8
+&& exists(/databases/$(database)/documents/pos_pubmenu/$(d.pk)) && exists(/databases/$(database)/documents/pos_qr_cfg/$(d.pk))
+&& get(/databases/$(database)/documents/pos_pubmenu/$(d.pk)).data.get('open', true) != false
+&& get(/databases/$(database)/documents/pos_pubmenu/$(d.pk)).data.site == d.site
+&& get(/databases/$(database)/documents/pos_pubmenu/$(d.pk)).data.company == d.company
+&& get(/databases/$(database)/documents/pos_qr_cfg/$(d.pk)).data.tok == d.tok; }
+function staffSite(d) { return posOk() || (isBranch() && siteGuard(d.get('site', ''))); }
+match /pos_pubstat/{id} { allow get: if true; allow list: if active(); allow create, update: if staffSite(request.resource.data); allow delete: if posOk() || isBranch(); }
+match /pos_pubmem/{id} { allow get: if true; allow create, update: if posOk() || isBranch(); allow delete: if posOk() || isBranch(); }
+match /pos_pubbill/{id} { allow get: if true; allow list: if active(); allow create, update: if staffSite(request.resource.data); allow delete: if posOk() || isBranch(); }
+match /pos_pr/{id} {
+allow get: if true;
+allow list: if active();
+allow create: if id.size() >= 16 && id.size() <= 40
+&& request.resource.data.keys().hasOnly(['company','site','pk','tok','tableId','tableName','mk','mid','name','phone','pax','date','start','hours','startMs','notes','it','status','createdAt'])
+&& request.resource.data.status == 'pending'
+&& request.resource.data.mk is string && request.resource.data.mk.size() >= 3 && request.resource.data.mk.size() <= 80
+&& request.resource.data.mid is string && request.resource.data.mid.size() <= 30
+&& request.resource.data.name is string && request.resource.data.name.size() <= 40
+&& request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+&& request.resource.data.pax is int && request.resource.data.pax >= 1 && request.resource.data.pax <= 50
+&& request.resource.data.date is string && request.resource.data.date.size() <= 10
+&& request.resource.data.start is string && request.resource.data.start.size() <= 5
+&& request.resource.data.hours is number && request.resource.data.hours >= 0.5 && request.resource.data.hours <= 12
+&& request.resource.data.startMs is number
+&& request.resource.data.notes is string && request.resource.data.notes.size() <= 200
+&& request.resource.data.it is string && request.resource.data.it.size() <= 1500
+&& request.resource.data.tableId is string && request.resource.data.tableId.size() <= 160
+&& request.resource.data.tableName is string && request.resource.data.tableName.size() <= 160
+&& request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 30
+&& portalOk(request.resource.data)
+&& exists(/databases/$(database)/documents/pos_pubmem/$(request.resource.data.mk))
+&& get(/databases/$(database)/documents/pos_pubmem/$(request.resource.data.mk)).data.company == request.resource.data.company
+&& get(/databases/$(database)/documents/pos_pubmem/$(request.resource.data.mk)).data.get('ok', true) == true;
+allow update: if staffSite(resource.data) || (resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status == 'cancelled');
+allow delete: if isAdmin();
+}
+match /pos_pcalls/{id} {
+allow get: if true;
+allow list: if active();
+allow create: if (request.resource.data.kind == 'w' || request.resource.data.kind == 'b')
+&& request.resource.data.keys().hasOnly(['company','site','pk','tok','tableId','tableName','kind','status','ts'])
+&& id == request.resource.data.pk + '__' + request.resource.data.tableId + '__' + request.resource.data.kind
+&& request.resource.data.status == 'open' && request.resource.data.ts == request.time
+&& request.resource.data.tableName is string && request.resource.data.tableName.size() <= 40
+&& portalOk(request.resource.data)
+&& request.resource.data.tableId in get(/databases/$(database)/documents/pos_pubmenu/$(request.resource.data.pk)).data.tables.keys();
+allow update: if staffSite(resource.data)
+|| (portalOk(request.resource.data) && request.resource.data.status == 'open' && request.resource.data.ts == request.time
+&& request.time > resource.data.ts + duration.value(30, 's')
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','ts']));
+allow delete: if isAdmin();
+}
 match /pos_floor/{id} { allow read: if active(); allow write: if posOk() || isBranch(); }
 match /pos_reservations/{id} { allow read: if active(); allow create, update: if posOk() || isBranch(); allow delete: if isAdmin(); }
 match /pos_vouchers/{id} {

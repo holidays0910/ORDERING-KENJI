@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fil"><head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Table Portal</title>
+<style>
+:root{--bg:#f8fafc;--fg:#0f172a;--card:#fff;--bd:#e2e8f0;--pri:#16a34a;--mut:#64748b;--warn:#d97706;--bad:#dc2626;--info:#2563eb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f172a;--fg:#f1f5f9;--card:#1e293b;--bd:#334155;--mut:#94a3b8}}
+*{box-sizing:border-box;touch-action:manipulation}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;padding-bottom:90px}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);padding:.7rem 1rem;z-index:5}
+h1{font-size:1.1rem;margin:0}h3{margin:.2rem 0}small{color:var(--mut)}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:.8rem;margin:.5rem 1rem;padding:.8rem}
+.go{display:block;width:100%;padding:.9rem;border:0;border-radius:.7rem;background:var(--pri);color:#fff;font-size:1.05rem;font-weight:700;margin:.4rem 0;text-align:center;text-decoration:none}.go:disabled{opacity:.5}
+.go.s{background:var(--bd);color:var(--fg)}.go.w{background:var(--warn)}.go.i{background:var(--info)}.go.b{background:var(--bad)}
+input,textarea,select{width:100%;margin:.3rem 0;padding:.7rem;border:1px solid var(--bd);border-radius:.5rem;background:var(--card);color:var(--fg);font-size:16px;font-family:inherit}
+label{font-size:.85rem;color:var(--mut);display:block;margin-top:.4rem}
+.msg{margin:2rem 1rem;text-align:center;font-size:1.1rem}.err{color:var(--bad);min-height:1.2em;font-size:.9rem}
+.row{display:flex;align-items:center;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--bd)}.row .sp{flex:1}.row:last-child{border:0}
+.qb{display:flex;align-items:center;gap:.5rem}.qb button{width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:1.2rem}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:.5rem;margin:.4rem 0}
+.tb{border:2px solid #16a34a;background:#dcfce7;color:#14532d;border-radius:.7rem;padding:.5rem .2rem;text-align:center;font-size:.85rem;line-height:1.25;cursor:pointer}
+.tb.x{border-color:#94a3b8;background:#e2e8f0;color:#475569;opacity:.75;cursor:not-allowed}.tb.on{border-color:#2563eb;background:#bfdbfe;color:#1e3a8a}
+.pill{display:inline-block;border-radius:1rem;padding:.1rem .6rem;font-size:.8rem}.p1{background:#fef3c7;color:#92400e}.p2{background:#dcfce7;color:#166534}.p3{background:#fee2e2;color:#991b1b}
+.tot{font-size:1.3rem;font-weight:800;text-align:right}
+.cats{display:flex;gap:.4rem;overflow:auto;padding:.3rem 0}.cats button{white-space:nowrap;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:2rem;padding:.4rem .9rem}.cats button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:.6rem 1rem;z-index:6}
+</style></head><body>
+<header><h1 id="ttl">Table Portal</h1><small id="sub"></small></header>
+<div id="app"><div class="msg">Nilo-load…</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+/* Customer table portal. Walang login. Mga request lang ang isinusulat ng customer (reservation, tawag, bill) — ang staff ang nagkukumpirma. */
+const Q=new URLSearchParams(location.search),PK=Q.get('p')||'',TK=Q.get('k')||'',TB=Q.get('t')||'';
+let M=null,ST=null,MEM=null,subs=[],cart={},cat='',F={};
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2});
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const SS={g:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+const A=()=>document.getElementById('app');
+const norm=s=>String(s||'').toUpperCase().replace(/[\s\-_.]/g,'');
+const coKey=()=>String((M&&M.company)||'').replace(/[\/\s]/g,'_');
+const mkOf=mid=>coKey()+'__'+norm(mid);
+const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')};
+const rid=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,20).padEnd(20,'x')};
+const pad=n=>String(n).padStart(2,'0'),dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const unsub=()=>{subs.forEach(f=>{try{f()}catch(e){}});subs=[]};
+const sub=(ref,fn)=>{try{subs.push(ref.onSnapshot(d=>fn(d),()=>{}))}catch(e){}};
+async function init(){
+ try{if(!PK||!TK)throw new Error('Maling link. Pakitawag ang staff.');
+  const d=await db.collection('pos_pubmenu').doc(PK).get();if(!d.exists)throw new Error('Hindi pa bukas ang online portal ng branch na ito.');M=d.data();
+  if(M.open===false||M.portal===false){A().innerHTML='<div class="msg">Sarado ang online portal ngayon. 🙏</div>';return}
+  try{const s=await db.collection('pos_pubstat').doc(PK).get();ST=s.exists?s.data():null}catch(e){}
+  document.getElementById('ttl').textContent=M.siteName||'Table Portal';
+  if(TB&&!(M.tables||{})[TB])throw new Error('Hindi nakilala ang table. Pakitawag ang waiter.');
+  try{MEM=JSON.parse(SS.g('kt_mem_'+PK)||'null')}catch(e){}
+  TB?atTable():home()
+ }catch(e){A().innerHTML='<div class="msg">'+E(e.message)+'</div>'}}
+function home(){unsub();document.getElementById('sub').textContent='Reservation';
+ const ids=jl('kt_rs_'+PK);
+ A().innerHTML='<div class="sec"><h3>📅 Mag-reserve ng table</h3><small>Ilagay ang Membership ID mo, piliin ang table at oras. Ang cashier/staff ang magkukumpirma ng reservation mo.</small>'+(ST&&ST.rsvOn!==false?'<button class="go" id="r1">Magsimula</button>':'<div class="msg" style="margin:1rem 0">Hindi pa tumatanggap ng online reservation ngayon.</div>')+'</div>'+
+ (ids.length?'<div class="sec"><h3>📋 Mga reservation ko</h3><div id="mine"><small>Nilo-load…</small></div></div>':'');
+ const b=document.getElementById('r1');if(b)b.onclick=()=>MEM?rsvForm():gate();
+ if(ids.length)loadMine(ids)}
+const jl=k=>{try{const a=JSON.parse(LS.g(k)||'[]');return Array.isArray(a)?a.slice(0,8):[]}catch(e){return[]}};
+async function loadMine(ids){const out=[];for(const id of ids){try{const d=await db.collection('pos_pr').doc(id).get();if(d.exists)out.push([id,d.data()])}catch(e){}}
+ const el=document.getElementById('mine');if(!el)return;
+ el.innerHTML=out.length?out.map(([id,r])=>'<div class="row"><div class="sp"><b>'+E(r.date)+' '+E(r.start)+'</b> · '+E(r.tableName)+'<br>'+stPill(r.status)+'</div><button class="go s" style="width:auto;margin:0;padding:.5rem .8rem" data-id="'+E(id)+'">Tingnan</button></div>').join(''):'<small>Wala.</small>';
+ el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>track(b.dataset.id))}
+const stPill=s=>s==='pending'?'<span class="pill p1">⏳ On process</span>':s==='accepted'?'<span class="pill p2">✅ Tinanggap</span>':s==='rejected'?'<span class="pill p3">❌ Hindi natanggap</span>':'<span class="pill p3">✖ Kinansela</span>';
+function gate(msg){document.getElementById('sub').textContent='Membership ID';
+ A().innerHTML='<div class="sec"><h3>🪪 Membership ID</h3><small>Kailangang tugma ang Membership ID mo para makapag-reserve.</small><input id="mid" placeholder="Membership ID" maxlength="30" autocomplete="off" autocapitalize="characters"><div class="err" id="merr">'+E(msg||'')+'</div><button class="go" id="mgo">Magpatuloy</button><button class="go s" id="bk">← Bumalik</button></div>';
+ document.getElementById('bk').onclick=home;
+ document.getElementById('mgo').onclick=async()=>{const v=document.getElementById('mid').value.trim().slice(0,30),er=document.getElementById('merr');
+  if(!v){er.textContent='Ilagay ang Membership ID.';return}
+  const lk=+LS.g('kt_lock_'+PK)||0;if(Date.now()<lk){er.textContent='Masyadong maraming maling subok. Maghintay ng ilang minuto.';return}
+  const b=document.getElementById('mgo');b.disabled=true;
+  try{const k=mkOf(v),d=await db.collection('pos_pubmem').doc(k).get();
+   if(d.exists&&d.data().ok!==false){MEM={mk:k,mid:v,fn:d.data().fn||''};SS.s('kt_mem_'+PK,JSON.stringify(MEM));LS.s('kt_bad_'+PK,'0');rsvForm();return}
+   const n=(+LS.g('kt_bad_'+PK)||0)+1;LS.s('kt_bad_'+PK,String(n));if(n>=5){LS.s('kt_lock_'+PK,String(Date.now()+300000));LS.s('kt_bad_'+PK,'0')}
+   er.textContent='Hindi tugma ang Membership ID. Pakisuri o kausapin ang staff.'}
+  catch(e){er.textContent='Hindi ma-check ngayon. Subukan ulit.'}b.disabled=false}}
+function winOf(){const s=new Date(F.date+'T'+F.start).getTime(),e=s+(+F.hours||2)*3600000;return[s,e]}
+function tState(t){const[s,e]=winOf();if(isNaN(s))return'';
+ if((ST.rsv||[]).some(r=>r.t===t&&r.s<e&&r.e>s))return'x';
+ if(ST.occ&&ST.occ[t]&&s<Date.now()+5400000)return'x';return''}
+function rsvForm(){document.getElementById('sub').textContent='Reservation · '+(MEM.fn||'Member');
+ if(!F.date){const d=new Date(Date.now()+3600000),m=d.getMinutes();d.setMinutes(m===0?0:m<=30?30:60,0,0);F={date:dstr(d),start:pad(d.getHours())+':'+pad(d.getMinutes()),hours:2,pax:2,name:MEM.fn||'',phone:'',notes:'',tables:[]}}
+ const T=Object.entries(ST.tinfo||{}).sort((a,b)=>String(a[1].z||'').localeCompare(String(b[1].z||''))||String(a[1].n).localeCompare(String(b[1].n),undefined,{numeric:true}));
+ const zs=[...new Set(T.map(x=>x[1].z||''))];
+ F.tables=F.tables.filter(t=>T.some(x=>x[0]===t)&&tState(t)!=='x');
+ const seats=F.tables.reduce((s,t)=>s+(+(ST.tinfo[t]||{}).s||0),0);
+ A().innerHTML='<div class="sec"><h3>📅 Petsa at oras</h3><label>Petsa</label><input id="fd" type="date" min="'+dstr(new Date())+'" max="'+dstr(new Date(Date.now()+60*864e5))+'" value="'+E(F.date)+'"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem"><div><label>Oras</label><input id="fs" type="time" value="'+E(F.start)+'"></div><div><label>Ilang oras</label><select id="fh">'+[1,1.5,2,3,4].map(h=>'<option value="'+h+'"'+(+F.hours===h?' selected':'')+'>'+h+'</option>').join('')+'</select></div><div><label>Pax</label><input id="fp" type="number" min="1" max="50" value="'+E(F.pax)+'"></div></div></div>'+
+ '<div class="sec"><h3>🪑 Piliin ang table</h3><small>Berde = bakante sa oras na ito · abo = may booking/customer · asul = napili.</small>'+(zs.map(z=>(z?'<div style="margin-top:.5rem"><b>'+E(z)+'</b></div>':'')+'<div class="tg">'+T.filter(x=>(x[1].z||'')===z).map(([id,i])=>{const st=tState(id),on=F.tables.includes(id);return'<div class="tb '+(on?'on':st)+'" data-t="'+E(id)+'"><b>'+E(i.n)+'</b><br>👥 '+E(i.s||'-')+'<br>'+(on?'✔ napili':st==='x'?'hindi available':'bakante')+'</div>'}).join('')+'</div>').join('')||'<div class="msg">Walang table.</div>')+(F.tables.length?'<small>Napili: '+E(F.tables.map(t=>(ST.tinfo[t]||{}).n||t).join(', '))+(seats?' · kasya ang '+seats+' pax':'')+'</small>':'')+'</div>'+
+ '<div class="sec"><h3>👤 Detalye</h3><label>Pangalan</label><input id="fn" maxlength="40" value="'+E(F.name)+'"><label>Contact no.</label><input id="fc" type="tel" maxlength="20" value="'+E(F.phone)+'"><label>Tala (opsyonal)</label><textarea id="ft" rows="2" maxlength="200">'+E(F.notes)+'</textarea></div>'+
+ '<div class="sec"><div class="err" id="ferr"></div><button class="go i" id="pre">🍽️ Mag-pre-order (opsyonal)'+(cn()?' · '+cn()+' item':'')+'</button><button class="go" id="nx">Susunod: Kumpirmahin</button><button class="go s" id="bk">← Bumalik</button></div>';
+ const rd=()=>{F.date=document.getElementById('fd').value;F.start=document.getElementById('fs').value;F.hours=+document.getElementById('fh').value;F.pax=Math.max(1,Math.min(50,Math.floor(+document.getElementById('fp').value)||1));F.name=document.getElementById('fn').value;F.phone=document.getElementById('fc').value;F.notes=document.getElementById('ft').value};
+ ['fd','fs','fh','fp'].forEach(i=>document.getElementById(i).onchange=()=>{rd();rsvForm()});
+ A().querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{rd();const t=b.dataset.t;if(tState(t)==='x')return;F.tables=F.tables.includes(t)?F.tables.filter(x=>x!==t):[...F.tables,t];rsvForm()});
+ document.getElementById('bk').onclick=()=>{rd();home()};document.getElementById('pre').onclick=()=>{rd();pre()};
+ document.getElementById('nx').onclick=()=>{rd();const er=document.getElementById('ferr'),[s]=winOf();
+  if(isNaN(s)||s<Date.now()+1800000){er.textContent='Ilagay ang petsa at oras (hindi bababa sa 30 minuto mula ngayon).';return}
+  if(!F.tables.length){er.textContent='Pumili ng kahit isang table.';return}
+  if(!F.name.trim()){er.textContent='Ilagay ang pangalan.';return}
+  if(!/^[0-9+\-\s()]{7,20}$/.test(F.phone.trim())){er.textContent='Ilagay ang tamang contact number.';return}
+  confirmView()}}
+const cn=()=>Object.values(cart).reduce((s,q)=>s+q,0);
+const item=id=>(M.items||[]).find(i=>i.id===id);
+function pre(){const cs=[...new Set((M.items||[]).map(i=>i.category||'Iba pa'))];if(!cat||!cs.includes(cat))cat=cs[0]||'';
+ const L=(M.items||[]).filter(i=>(i.category||'Iba pa')===cat),tot=Object.entries(cart).reduce((s,[id,q])=>s+(item(id)?item(id).price*q:0),0);
+ A().innerHTML='<div class="sec"><h3>🍽️ Pre-order</h3><small>Kasama ito sa reservation mo. Kukumpirmahin pa rin ito ng staff.</small><div class="cats">'+cs.map(c=>'<button data-c="'+E(c)+'" class="'+(c===cat?'on':'')+'">'+E(c)+'</button>').join('')+'</div>'+
+ L.map(i=>'<div class="row"><div class="sp"><b>'+E(i.name)+'</b><br><small>'+P(i.price)+'</small></div><div class="qb"><button data-m="'+E(i.id)+'">−</button><b>'+(cart[i.id]||0)+'</b><button data-p="'+E(i.id)+'">+</button></div></div>').join('')+'</div>'+
+ '<div class="bar"><button class="go" id="ok">✔ Tapos · '+cn()+' item · '+P(tot)+'</button></div>';
+ A().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;pre()});
+ A().querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(cart[k]>1)cart[k]--;else delete cart[k];pre()});
+ A().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;cart[k]=Math.min(20,(cart[k]||0)+1);pre()});
+ document.getElementById('ok').onclick=rsvForm}
+function confirmView(){document.getElementById('sub').textContent='Kumpirmahin';const[s,e]=winOf(),L=Object.entries(cart).filter(([id])=>item(id)),tot=L.reduce((a,[id,q])=>a+item(id).price*q,0);
+ A().innerHTML='<div class="sec"><h3>🧾 Pakisuri ang reservation</h3><div class="row"><span class="sp">Member</span><b>'+E(MEM.fn||'')+' · '+E(MEM.mid)+'</b></div><div class="row"><span class="sp">Petsa</span><b>'+E(F.date)+'</b></div><div class="row"><span class="sp">Oras</span><b>'+hm(s)+' – '+hm(e)+'</b></div><div class="row"><span class="sp">Table</span><b>'+E(F.tables.map(t=>(ST.tinfo[t]||{}).n||t).join(', '))+'</b></div><div class="row"><span class="sp">Pax</span><b>'+F.pax+'</b></div><div class="row"><span class="sp">Pangalan / Contact</span><b>'+E(F.name)+' · '+E(F.phone)+'</b></div>'+(F.notes?'<div class="row"><span class="sp">Tala</span><b>'+E(F.notes)+'</b></div>':'')+'</div>'+
+ (L.length?'<div class="sec"><h3>🍽️ Pre-order</h3>'+L.map(([id,q])=>'<div class="row"><span class="sp">'+q+' × '+E(item(id).name)+'</span><b>'+P(item(id).price*q)+'</b></div>').join('')+'<div class="tot">'+P(tot)+'</div><small>Tantiya lang ito. Ang staff ang magkukumpirma ng huling presyo.</small></div>':'')+
+ '<div class="sec"><small>⏳ Hindi pa kumpirmado ang reservation hangga’t hindi ito tinatanggap ng cashier/staff. Makikita mo rito ang status.</small><div class="err" id="serr"></div><button class="go" id="sd">📤 Ipadala ang request</button><button class="go s" id="bk">← Baguhin</button></div>';
+ document.getElementById('bk').onclick=rsvForm;
+ document.getElementById('sd').onclick=async()=>{const b=document.getElementById('sd'),er=document.getElementById('serr');
+  const w=Math.ceil((60000-(Date.now()-(+LS.g('kt_cd')||0)))/1000);if(w>0){er.textContent='Sandali — maghintay ng '+w+' seg.';return}
+  const it=L.slice(0,40).map(([id,q])=>encodeURIComponent(id)+':'+q+':').join('|');if(it.length>1400){er.textContent='Masyadong marami ang pre-order.';return}
+  b.disabled=true;b.textContent='Ipinapadala…';const id=rid();
+  try{await db.collection('pos_pr').doc(id).set({company:M.company||'',site:M.site||'',pk:PK,tok:TK,tableId:F.tables.join(','),tableName:F.tables.map(t=>(ST.tinfo[t]||{}).n||t).join(', ').slice(0,160),mk:MEM.mk,mid:MEM.mid.slice(0,30),name:F.name.trim().slice(0,40),phone:F.phone.trim().slice(0,20),pax:F.pax,date:F.date,start:F.start,hours:F.hours,startMs:s,notes:F.notes.slice(0,200),it,status:'pending',createdAt:new Date().toISOString()});
+   LS.s('kt_cd',String(Date.now()));LS.s('kt_rs_'+PK,JSON.stringify([id,...jl('kt_rs_'+PK)].slice(0,8)));F={};cart={};track(id)}
+  catch(e){b.disabled=false;b.textContent='📤 Ipadala ang request';er.textContent=/permission/i.test(e.message)?'Hindi tinanggap ng sistema (sarado, maling link o hindi tugma ang ID).':'Hindi naipadala — subukan ulit.'}}}
+function track(id){unsub();document.getElementById('sub').textContent='Status ng reservation';
+ const show=d=>{if(!d||!d.exists){A().innerHTML='<div class="msg">Hindi na makita ang request.</div><div class="sec"><button class="go s" id="hm">Bumalik</button></div>';document.getElementById('hm').onclick=home;return}
+  const r=d.data(),s=r.status;
+  A().innerHTML='<div class="sec"><h3>'+stPill(s)+'</h3>'+
+  (s==='pending'?'<p>⏳ <b>On process</b> — hinihintay ang kumpirmasyon ng cashier/staff. Puwede mong iwan ang page na ito at balikan.</p>':s==='accepted'?'<p>✅ <b>Tinanggap na ang reservation mo!</b>'+(r.byName?'<br><small>Kinumpirma ni '+E(r.byName)+'</small>':'')+(r.finalTables?'<br>Table: <b>'+E(r.finalTables)+'</b>':'')+'</p>':s==='rejected'?'<p>❌ Hindi natanggap ang request.<br><b>'+E(r.reason||'Pakitawag ang staff.')+'</b></p>':'<p>Kinansela mo ang request na ito.</p>')+
+  '<div class="row"><span class="sp">Petsa/Oras</span><b>'+E(r.date)+' '+E(r.start)+'</b></div><div class="row"><span class="sp">Table</span><b>'+E(r.tableName)+'</b></div><div class="row"><span class="sp">Pax</span><b>'+E(r.pax)+'</b></div>'+(r.it?'<div class="row"><span class="sp">Pre-order</span><b>'+r.it.split('|').length+' item</b></div>':'')+
+  (s==='pending'?'<button class="go b" id="cx">Kanselahin ang request</button>':'')+'<button class="go s" id="hm">← Bumalik</button></div>';
+  document.getElementById('hm').onclick=home;const c=document.getElementById('cx');
+  if(c)c.onclick=async()=>{c.disabled=true;try{await db.collection('pos_pr').doc(id).update({status:'cancelled'})}catch(e){c.disabled=false}}};
+ sub(db.collection('pos_pr').doc(id),show)}
+/* ---------- Nasa table na ang customer ---------- */
+const CK=k=>PK+'__'+TB+'__'+k,BK=()=>PK+'__'+TB+'__'+TK;
+async function atTable(){const tn=M.tables[TB];document.getElementById('sub').textContent=tn;
+ A().innerHTML='<div id="bill"></div><div class="sec" id="acts"></div><div id="more"></div>';
+ const base='order.html?p='+encodeURIComponent(PK)+'&t='+encodeURIComponent(TB)+'&k='+encodeURIComponent(TK);
+ const cs={w:null,b:null};
+ const acts=()=>{const mk=(k,ic,lb,cl)=>{const c=cs[k],open=c&&c.status==='open',done=c&&c.status==='done',stale=open&&c.ts&&c.ts.toMillis&&Date.now()-c.ts.toMillis()>30000;
+  return'<button class="go '+cl+'" data-k="'+k+'" '+(open&&!stale?'disabled':'')+'>'+ic+' '+(open?(stale?lb+' ulit':'Naipadala · hinihintay…'):done?'✅ '+(k==='w'?'Papunta na ang waiter':'Dadalhin na ang bill')+' · '+lb+' ulit':lb)+'</button>'};
+  document.getElementById('acts').innerHTML='<a class="go" href="'+E(base)+'">🍽️ Mag-order</a>'+mk('w','🔔','Tawag waiter','w')+mk('b','🧾','Hingi ng bill','i')+'<div class="err" id="aerr"></div>';
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>call(b.dataset.k,cs[b.dataset.k]))};
+ const call=async(k,cur)=>{const er=document.getElementById('aerr'),ref=db.collection('pos_pcalls').doc(CK(k));er.textContent='';
+  try{if(cur)await ref.update({status:'open',ts:firebase.firestore.FieldValue.serverTimestamp()});
+   else await ref.set({company:M.company||'',site:M.site||'',pk:PK,tok:TK,tableId:TB,tableName:String(M.tables[TB]).slice(0,40),kind:k,status:'open',ts:firebase.firestore.FieldValue.serverTimestamp()})}
+  catch(e){er.textContent=/permission/i.test(e.message)?'Kakatawag mo lang po. Subukan ulit pagkalipas ng 30 segundo.':'Hindi naipadala — subukan ulit.'}};
+ acts();
+ ['w','b'].forEach(k=>sub(db.collection('pos_pcalls').doc(CK(k)),d=>{cs[k]=d.exists?d.data():null;acts()}));
+ sub(db.collection('pos_pubbill').doc(BK()),d=>drawBill(d.exists?d.data():null));
+ document.getElementById('more').innerHTML=(ST&&ST.rsvOn!==false?'<div class="sec"><button class="go s" id="rv">📅 Mag-reserve ng ibang oras</button></div>':'');
+ const r=document.getElementById('rv');if(r)r.onclick=()=>{location.href='table.html?p='+encodeURIComponent(PK)+'&k='+encodeURIComponent(TK)}}
+let BILL=null;
+async function drawBill(b){BILL=b;const el=document.getElementById('bill');if(!el)return;
+ if(!b||b.open===false){el.innerHTML='<div class="sec"><h3>🧾 Account ng table</h3><small>Wala pang bukas na account sa table na ito. Kapag na-seat ka na ng staff, lalabas dito ang mga order mo.</small></div>';return}
+ if(b.mh&&SS.g('kt_ok_'+BK())!==b.mh){el.innerHTML='<div class="sec"><h3>🪪 Membership ID</h3><small>Ilagay ang Membership ID na naka-register sa table para makita ang account.</small><input id="bm" placeholder="Membership ID" maxlength="30" autocomplete="off" autocapitalize="characters"><div class="err" id="be"></div><button class="go" id="bg">Tingnan ang account</button></div>';
+  document.getElementById('bg').onclick=async()=>{const v=document.getElementById('bm').value;if(await sha(norm(v))===b.mh){SS.s('kt_ok_'+BK(),b.mh);drawBill(BILL)}else document.getElementById('be').textContent='Hindi tugma ang ID.'};return}
+ const L=b.items||[];
+ el.innerHTML='<div class="sec"><h3>🧾 Account ng '+E(b.tableName||M.tables[TB])+'</h3><small>'+(b.pax?'👥 '+E(b.pax)+' pax · ':'')+'Live update'+(b.updatedAt?' · '+E(hm(Date.parse(b.updatedAt))):'')+'</small>'+
+ (L.length?L.map(i=>'<div class="row"><span class="sp">'+E(i.q)+' × '+E(i.n)+'</span><b>'+P(i.p*i.q)+'</b></div>').join(''):'<div class="msg" style="margin:1rem 0">Wala pang order.</div>')+
+ '<div class="row"><span class="sp">Subtotal</span><b>'+P(b.sub)+'</b></div>'+(b.svc?'<div class="row"><span class="sp">Service charge</span><b>'+P(b.svc)+'</b></div>':'')+(b.disc?'<div class="row"><span class="sp">Discount</span><b>−'+P(b.disc)+'</b></div>':'')+'<div class="tot">'+P(b.total)+'</div><small>Tantiya ito habang kumakain. Ang cashier ang magbibigay ng huling bill.</small></div>'}
+init();
+</script></body></html>

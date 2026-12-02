@@ -7,6 +7,11 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.0.4 — 2026-12-03
+- Table Portal (`table.html`): reservation request (Membership ID ang kailangan, walang search/suggestion), pre-order, status na On process → Tinanggap, account ng table, 🔔 tawag waiter at 🧾 hingi ng bill.
+- POS (`kportal.js`): inbox ng requests, kulay ng table kapag may tawag, 🌐 Table Portal settings (QR menu → Table Portal), sync ng members.
+- firestore.rules: `pos_pubstat`, `pos_pubmem`, `pos_pubbill`, `pos_pr`, `pos_pcalls` (**i-republish**).
+
 ## 1.0.3 — 2026-12-02
 - POS: kapag blangko ang panimulang cash sa pagbubukas ng araw, may modal na agad para ilagay ang halaga (0 kung wala) — hindi na kailangang bumalik at ulitin.
 

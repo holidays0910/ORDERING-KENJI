@@ -40,7 +40,7 @@ async function init(){
   const d=await db.collection('pos_pubmenu').doc(PK).get();if(!d.exists)throw new Error('Hindi pa bukas ang QR ordering.');M=d.data();
   if(M.open===false){A().innerHTML='<div class="msg">Sarado ang QR ordering ngayon. Pakitawag ang waiter. 🙏</div>';return}
   const tn=(M.tables||{})[TB];if(!tn)throw new Error('Hindi nakilala ang table.');
-  document.getElementById('ttl').textContent=(M.siteName||'Menu')+' — '+tn;document.getElementById('sub').textContent='Pumili ng order, tapos pindutin ang "Ipadala"';
+  document.getElementById('ttl').textContent=(M.siteName||'Menu')+' — '+tn;document.getElementById('sub').innerHTML='Pumili ng order, tapos pindutin ang "Ipadala" · <a href="table.html?p='+encodeURIComponent(PK)+'&t='+encodeURIComponent(TB)+'&k='+encodeURIComponent(TK)+'">🔔 Waiter / 🧾 Bill</a>';
   cat=((M.items||[])[0]||{}).category||'';
   try{MID=sessionStorage.getItem('kq_mid_'+PK+TB)||''}catch(e){}
   const last=LS.g(LK);if(last){try{const j=JSON.parse(last);if(j.t===TB&&Date.now()-j.at<6*3600e3){track(j.id);return}}catch(e){}}
