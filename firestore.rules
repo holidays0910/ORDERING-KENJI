@@ -656,13 +656,13 @@ allow read: if active();
 allow create: if posOk() || (isBranch() && request.resource.data.cashierEmail.lower() == myEmail() && siteGuard(request.resource.data.get('site', '')));
 allow update: if posOk() || canEdit('ar_ledger')
 || (isBranch() && siteGuard(resource.data.get('site', '')) && (
-request.resource.data.diff(resource.data).affectedKeys().hasOnly(['orNo'])
+request.resource.data.diff(resource.data).affectedKeys().hasOnly(['orNo','buyer'])
 || (resource.data.get('status', '') != 'void' && request.resource.data.status == 'void'
 && request.resource.data.void.by.lower() == myEmail()
 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'void', 'reopened']))));
-allow delete: if isAdmin();
+allow delete: if isAdmin() && !birLocked(resource.data);
 }
-match /pos_counters/{id} { allow read: if active(); allow write: if posOk() || isBranch(); }
+match /pos_counters/{id} { allow read: if active(); allow create, update: if posOk() || isBranch(); allow delete: if (posOk() || isBranch()) && !birLocked(resource.data); }
 match /pos_members/{id} {
 allow read: if active();
 allow create: if posOk() || isBranch();
@@ -730,6 +730,11 @@ function portalOk(d) { return d.pk is string && d.tok is string && d.tok.size() 
 && get(/databases/$(database)/documents/pos_pubmenu/$(d.pk)).data.company == d.company
 && get(/databases/$(database)/documents/pos_qr_cfg/$(d.pk)).data.tok == d.tok; }
 function staffSite(d) { return posOk() || (isBranch() && siteGuard(d.get('site', ''))); }
+function birLocked(d) { return exists(/databases/$(database)/documents/pos_birlock/$(d.get('site', '_'))); }
+match /pos_birlock/{id} { allow read: if active(); allow create: if isAdmin(); allow delete: if isSuperAdmin(); }
+match /pos_zreads/{id} { allow read: if active(); allow create: if staffSite(request.resource.data); allow delete: if isAdmin() && !birLocked(resource.data); }
+match /pos_refunds/{id} { allow read: if active(); allow create: if staffSite(request.resource.data); allow delete: if isAdmin() && !birLocked(resource.data); }
+match /pos_audit/{id} { allow read: if isAdmin() || posOk(); allow create: if staffSite(request.resource.data); allow delete: if isAdmin() && !birLocked(resource.data); }
 match /pos_pubstat/{id} { allow get: if true; allow list: if active(); allow create, update: if staffSite(request.resource.data); allow delete: if posOk() || isBranch(); }
 match /pos_pubmem/{id} { allow get: if true; allow create, update: if posOk() || isBranch(); allow delete: if posOk() || isBranch(); }
 match /pos_pubbill/{id} { allow get: if true; allow list: if active(); allow create, update: if staffSite(request.resource.data); allow delete: if posOk() || isBranch(); }
@@ -791,7 +796,7 @@ match /pos_print_jobs/{id} { allow read: if active(); allow create, update: if p
 match /pos_print_agents/{id} { allow read: if active(); allow write: if false; }
 match /pos_restore/{id} { allow read, write: if posOk(); }
 match /pos_clubs/{id} { allow read: if active(); allow create: if posOk() || isBranch(); allow update, delete: if posOk(); }
-match /pos_shifts/{id} { allow read: if active(); allow create: if posOk() || (isBranch() && siteGuard(request.resource.data.get('site', ''))); allow update: if posOk() || (isBranch() && siteGuard(resource.data.get('site', ''))); allow delete: if isAdmin(); }
+match /pos_shifts/{id} { allow read: if active(); allow create: if posOk() || (isBranch() && siteGuard(request.resource.data.get('site', ''))); allow update: if posOk() || (isBranch() && siteGuard(resource.data.get('site', ''))); allow delete: if isAdmin() && !birLocked(resource.data); }
 match /pos_docs/{id} { allow read: if active(); allow write: if posOk() || isBranch(); }
 match /pos_roster/{id} { allow read: if active(); allow write: if posOk() || isBranch(); }
 match /pos_ideal/{id} { allow read: if active(); allow write: if posOk() || isBranch(); }
@@ -820,7 +825,7 @@ allow update: if isAdmin() && (
 allow delete: if isAdmin();
 }
 match /{col}/{id} {
-allow delete: if isAdmin() && col in ['pos_sales','pos_shifts','pos_counters','pos_tabs','pos_qr_orders','pos_print_jobs','pos_reservations','pos_giftcards','pos_event_stock',
+allow delete: if isAdmin() && !(col in ['pos_sales','pos_shifts','pos_counters'] && birLocked(resource.data)) && col in ['pos_sales','pos_shifts','pos_counters','pos_tabs','pos_qr_orders','pos_print_jobs','pos_reservations','pos_giftcards','pos_event_stock',
 'orders','disputes','requests','request_counter','request_photos','vendor_pos','spoilage_requests','payment_submissions','stock_movements','inventory_markouts','inventory_counts','inventory_snapshots','inventory_lots','inventory_item_requests','sap_snapshots','sap_snapshot_chunks',
 'general_ledger','ar_legacy','ar_payment_photos','payrolls','pc_weeks','lst_weeks','price_history',
 'attendance_logs','attendance_weeks','attendance_requests','attendance_photos','memos','memo_acks','memo_views','loans','hr_doc_files','hr_exam_results',

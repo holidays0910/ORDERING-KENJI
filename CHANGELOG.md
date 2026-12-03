@@ -7,6 +7,15 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.0.6 — 2026-12-03
+- **BIR Compliance** (`kbir.js`, Setup → 🏛️ BIR Compliance): BIR mode ng resibo (Sales Invoice / Official Receipt, MIN, AC no., software provider, buyer name/TIN/address, "not valid for claim of input tax" para sa non-VAT, REPRINT na may petsa/oras).
+- Z-read: Z-counter, reset counter, beginning/ending invoice no., VAT breakdown, voids at refunds, previous/present accumulated grand total; naka-save sa `pos_zreads` (hindi na-o-overwrite) at puwedeng i-reprint. X-read: walang counter at hindi nagbabago ang grand total.
+- Void na may sariling serye (VD-) at Refund/Credit Memo (CM-) na may reference sa orihinal na invoice; hindi binubura ang orihinal.
+- Audit trail (`pos_audit`): sale, discount/override, void, refund, reprint, X/Z-read, settings, BIR config, export.
+- Serye check (nawawala/doble/walang Z-read), EIS draft JSON (hindi pa pirmado), retention lock (10 taon) at checklist.
+- Ibinalik ang toggle ng asterisk sa membership info (OFF = buo ang ID).
+- firestore.rules: `pos_zreads`, `pos_refunds`, `pos_audit`, `pos_birlock` (**i-republish**).
+
 ## 1.0.5 — 2026-12-03
 - Resibo/billing: buo na ang Membership ID (walang asterisk) para ma-trace ng accounting. Naka-mask pa rin ang pangalan.
 
