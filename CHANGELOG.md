@@ -7,6 +7,9 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.0.5 — 2026-12-03
+- Resibo/billing: buo na ang Membership ID (walang asterisk) para ma-trace ng accounting. Naka-mask pa rin ang pangalan.
+
 ## 1.0.4 — 2026-12-03
 - Table Portal (`table.html`): reservation request (Membership ID ang kailangan, walang search/suggestion), pre-order, status na On process → Tinanggap, account ng table, 🔔 tawag waiter at 🧾 hingi ng bill.
 - POS (`kportal.js`): inbox ng requests, kulay ng table kapag may tawag, 🌐 Table Portal settings (QR menu → Table Portal), sync ng members.

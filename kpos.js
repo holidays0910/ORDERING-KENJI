@@ -1516,8 +1516,8 @@ function pxMaskName(v) { return String(v || '').split(/\s+/).filter(Boolean).map
 function pxMaskCode(v) { return [...String(v || '')].map((c, i) => (i % 4 === 0 || !/[A-Za-z0-9]/.test(c)) ? c : '*').join(''); }
 function pxMaskMem(s) {
   if (!(PX.cfg && PX.cfg.maskMem) || !s || !s.member) return s; const c = JSON.parse(JSON.stringify(s)), m = c.member;
-  m.name = pxMaskName(m.name); m.mid = pxMaskCode(m.mid); if (m.parentMid || m.parentName) { m.parentName = pxMaskName(m.parentName); m.parentMid = pxMaskCode(m.parentMid); } m.maskedMem = true;
-  (c.pays || []).forEach(p => { if (p.mode === 'member') { if (p.payer) p.payer = pxMaskName(p.payer); if (p.ref) p.ref = pxMaskCode(p.ref); } });
+  m.name = pxMaskName(m.name); if (m.parentMid || m.parentName) { m.parentName = pxMaskName(m.parentName); } m.maskedMem = true;
+  (c.pays || []).forEach(p => { if (p.mode === 'member') { if (p.payer) p.payer = pxMaskName(p.payer); } });
   return c;
 }
 function pxPrivSale(s) {
