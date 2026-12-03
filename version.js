@@ -5,8 +5,12 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.0.7';
+  var VERSION = '1.0.8';
   var LOG = [
+    { v: '1.0.8', d: '2026-12-03', n: [
+      'Menu → Manage: pwedeng i-sort (Ayon sa kategorya, A–Z, Z–A, presyo mababa/mataas) at may category headers.',
+      '🎨 Kulay ng ERP: Light / Dark / Custom na may color picker (drag, parang Photoshop) para sa background at accent. Nasa Setup at may 🎨 button sa ibang page; naka-save sa device.'
+    ] },
     { v: '1.0.7', d: '2026-12-03', n: [
       'Resibo at billing: may heading na Dine-in / Take-out at subtotal kada isa kapag halo, kahit sa Print Bill.',
       'Setup → 🧾 Resibo: pumili ng isang resibo (may sections) o dalawang hiwalay na resibo; may 🥡 Hati: Dine-in / Take-out sa Split screen.'

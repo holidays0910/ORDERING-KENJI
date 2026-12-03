@@ -7,6 +7,10 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.0.8 — 2026-12-03
+- Menu → Manage: sort (kategorya / A–Z / Z–A / presyo) at category headers.
+- 🎨 Kulay ng ERP: Light, Dark o Custom (color picker na dina-drag) para sa background at accent; naka-save kada device.
+
 ## 1.0.7 — 2026-12-03
 - Resibo/billing: lumalabas na ang **Dine-in** at **Take-out** (heading + subtotal kada isa kapag halo); naayos ang Print Bill na hindi ipinapasa ang channel ng item.
 - Setup → 🧾 Resibo: *Isang resibo (may sections)* o *Dalawang resibo* (hiwalay na bill at invoice no. ang Dine-in at Take-out). May 🥡 **Hati: Dine-in / Take-out** sa Split screen.
