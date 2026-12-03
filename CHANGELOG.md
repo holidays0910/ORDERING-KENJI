@@ -7,6 +7,9 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.0.9 — 2026-12-03
+- 💰 Service Charge distribution sa staff (RA 11360): pool, pantay o points, exclude managerial, print/CSV, locked record (`pos_svcruns`). **Kailangang i-publish ang bagong firestore.rules.**
+
 ## 1.0.8 — 2026-12-03
 - Menu → Manage: sort (kategorya / A–Z / Z–A / presyo) at category headers.
 - 🎨 Kulay ng ERP: Light, Dark o Custom (color picker na dina-drag) para sa background at accent; naka-save kada device.
