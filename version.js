@@ -5,8 +5,11 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.0.9';
+  var VERSION = '1.1.0';
   var LOG = [
+    { v: '1.1.0', d: '2026-12-03', n: [
+      '⭐ Menu Engineering tab (manager): Stars / Plowhorses / Puzzles / Dogs mula sa benta at kita kada piraso, may payo kada grupo, 7–60 araw, CSV.'
+    ] },
     { v: '1.0.9', d: '2026-12-03', n: [
       '💰 Service Charge tab (manager): hatian ng service charge sa staff ayon sa RA 11360 — pool mula sa benta, pantay-pantay o ayon sa araw/puntos, hindi kasama ang manager, centavo-exact, print/CSV, at naka-lock na record kada period.'
     ] },

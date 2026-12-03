@@ -7,6 +7,9 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.1.0 — 2026-12-03
+- ⭐ Menu Engineering: Stars/Plowhorses/Puzzles/Dogs (Kasavana–Smith) mula sa benta at cost; walang bagong Firestore rules.
+
 ## 1.0.9 — 2026-12-03
 - 💰 Service Charge distribution sa staff (RA 11360): pool, pantay o points, exclude managerial, print/CSV, locked record (`pos_svcruns`). **Kailangang i-publish ang bagong firestore.rules.**
 
