@@ -5,8 +5,12 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.0.6';
+  var VERSION = '1.0.7';
   var LOG = [
+    { v: '1.0.7', d: '2026-12-03', n: [
+      'Resibo at billing: may heading na Dine-in / Take-out at subtotal kada isa kapag halo, kahit sa Print Bill.',
+      'Setup → 🧾 Resibo: pumili ng isang resibo (may sections) o dalawang hiwalay na resibo; may 🥡 Hati: Dine-in / Take-out sa Split screen.'
+    ] },
     { v: '1.0.6', d: '2026-12-03', n: [
       'BIR Compliance (Setup → 🏛️ BIR Compliance): BIR mode ng resibo (Sales Invoice/OR, MIN, AC no., provider, buyer info, input-tax notice), Z-read na may Z-counter/reset counter/accumulated grand total, X-read, VD at CM series, audit trail, serye gap check, EIS draft JSON, retention lock at checklist.',
       'Membership ID: ibinalik ang toggle na "I-hide ang membership info sa resibo/bill" (OFF = buo ang ID at pangalan).'

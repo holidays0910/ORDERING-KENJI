@@ -7,6 +7,10 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.0.7 — 2026-12-03
+- Resibo/billing: lumalabas na ang **Dine-in** at **Take-out** (heading + subtotal kada isa kapag halo); naayos ang Print Bill na hindi ipinapasa ang channel ng item.
+- Setup → 🧾 Resibo: *Isang resibo (may sections)* o *Dalawang resibo* (hiwalay na bill at invoice no. ang Dine-in at Take-out). May 🥡 **Hati: Dine-in / Take-out** sa Split screen.
+
 ## 1.0.6 — 2026-12-03
 - **BIR Compliance** (`kbir.js`, Setup → 🏛️ BIR Compliance): BIR mode ng resibo (Sales Invoice / Official Receipt, MIN, AC no., software provider, buyer name/TIN/address, "not valid for claim of input tax" para sa non-VAT, REPRINT na may petsa/oras).
 - Z-read: Z-counter, reset counter, beginning/ending invoice no., VAT breakdown, voids at refunds, previous/present accumulated grand total; naka-save sa `pos_zreads` (hindi na-o-overwrite) at puwedeng i-reprint. X-read: walang counter at hindi nagbabago ang grand total.
