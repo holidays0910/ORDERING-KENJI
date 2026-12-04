@@ -44,12 +44,11 @@ return activeAny() && !roleText().matches('.*(admin|accounting|head).*')
 }
 function isStaff() { return isAdmin() || isCommissary(); }
 function accessPath() { return /databases/$(database)/documents/system_settings/access_control; }
-function roleKey() { return isCommissary() ? 'commissary' : (isEmpRole() ? 'employee' : 'branch'); }
+function roleKey() { return activeAny() && !roleText().matches('.*(admin|accounting|head).*') ? (roleText().matches('.*(commi|kitchen|plant).*') ? 'commissary' : (!roleText().matches('.*(branch|store|outlet).*') && roleText().matches('.*(employee|staff).*') ? 'employee' : 'branch')) : 'branch'; }
 function roleLevel(m) {
 return exists(accessPath()) && 'roles' in get(accessPath()).data
 && roleKey() in get(accessPath()).data.roles
-&& m in get(accessPath()).data.roles[roleKey()]
-? get(accessPath()).data.roles[roleKey()][m] : 'none';
+? get(accessPath()).data.roles[roleKey()].get(m, 'none') : 'none';
 }
 function tempOn(m) {
 return 'tempPerms' in me() && 'tempUntil' in me() && me().tempUntil > request.time.toMillis() && m in me().tempPerms;
