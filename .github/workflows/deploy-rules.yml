@@ -36,5 +36,5 @@ jobs:
         run: |
           printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          ok=0; for i in 1 2 3 4; do if npx -y firebase-tools@13 deploy --only firestore:rules --project "$PROJECT_ID" --non-interactive --debug > "$RUNNER_TEMP/fb.log" 2>&1; then ok=1; tail -5 "$RUNNER_TEMP/fb.log"; break; fi; echo "Attempt $i failed"; grep -iE "error|http|status|reason|message" "$RUNNER_TEMP/fb.log" | tail -12; sleep 45; done; rm -f "$RUNNER_TEMP/sa.json"; [ "$ok" = 1 ]
+          ok=0; for i in 1 2 3 4; do if npx -y firebase-tools@13 deploy --only firestore:rules --project "$PROJECT_ID" --non-interactive --debug > "$RUNNER_TEMP/fb.log" 2>&1; then ok=1; tail -5 "$RUNNER_TEMP/fb.log"; break; fi; echo "Attempt $i failed"; grep -iE "error|http|status|reason|message" "$RUNNER_TEMP/fb.log" | tail -12; sleep 45; done; rm -f "$RUNNER_TEMP/sa.json"; if [ "$ok" != 1 ]; then echo "CLI failed, trying REST"; printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"; pip install -q google-auth requests >/dev/null 2>&1; python3 .github/deploy_rules.py; fi
           rm -f "$RUNNER_TEMP/sa.json"
