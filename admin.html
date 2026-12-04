@@ -888,22 +888,23 @@
           <button class="btn btn-secondary btn-sm" onclick="loadAutoPR()">🔄 Scan Inventory</button>
         </div>
         <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
-          Awtomatikong ginagawan ng Draft PR ng system ang lahat ng produkto at raw materials na bumagsak na sa itinakdang Buffer Limit.
+          Ipinapakita ang lahat ng produkto at raw materials na bumagsak na sa Buffer Limit, nakagrupo kada supplier. I-edit ang dami, i-tick ang gusto, at pindutin ang <b>Gumawa ng Draft PO</b> — mase-save ito sa Purchase Orders bilang Draft. Ang item na may bukas nang PO ay hindi naka-tick.
         </p>
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
-                <th>Item Code</th>
-                <th>Description</th>
+                <th></th>
+                <th>Item</th>
                 <th>Current Stock</th>
                 <th>Buffer Limit</th>
-                <th>Recommended Order Qty</th>
-                <th>Aksyon</th>
+                <th>Order Qty</th>
+                <th>Unit Cost</th>
+                <th style="text-align:right;">Subtotal</th>
               </tr>
             </thead>
             <tbody id="admin-auto-pr-tbody">
-              <tr><td colspan="6" style="text-align: center; color: #94a3b8; padding: 1.5rem;">Walang item na bumagsak sa limit sa ngayon.</td></tr>
+              <tr><td colspan="7" style="text-align: center; color: #94a3b8; padding: 1.5rem;">Walang item na bumagsak sa limit sa ngayon.</td></tr>
             </tbody>
           </table>
         </div>

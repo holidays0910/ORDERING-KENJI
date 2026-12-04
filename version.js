@@ -5,8 +5,11 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.1.2';
+  var VERSION = '1.1.3';
   var LOG = [
+    { v: '1.1.3', d: '2026-12-04', n: [
+      'Admin → Auto-PR: gumagana na ang "Generate PR" (dati alert lang). Nakagrupo kada supplier, editable ang dami, may babala kung may bukas nang PO, at gumagawa ng Draft PO sa Purchase Orders.'
+    ] },
     { v: '1.1.2', d: '2026-12-04', n: [
       'Recipe: awtomatiko na ang "1 case = ? pc" mula sa SAP (No. of Items per Purchase Unit / Whole:Loose). Sa Coke na case ang bili, PC na ang inventory unit at cost bawat piraso — hindi na kailangang mano-manong lagyan ng 24.'
     ] },

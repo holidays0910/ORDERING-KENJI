@@ -3,37 +3,48 @@
 // ========================================================
 // 📉 AUTOMATED PURCHASE REQUESTS (AUTO-PR) ENGINE
 // ========================================================
+let autoPrState = { rows: [], open: {} };
 async function loadAutoPR() {
   const tbody = document.getElementById('admin-auto-pr-tbody');
   if (!tbody || !db) return;
   if (adminProductsList.length === 0) await loadAdminProducts();
-  
-  let html = '';
-  let counter = 0;
-  
-  adminProductsList.forEach(p => {
-    const stock = parseFloat(p.stockWhole || 0);
-    const limit = parseFloat(p.bufferLimit || 5);
-    
-    if (stock <= limit) {
-      counter++;
-      const recommended = (limit - stock) + 10; // Auto suggestion: Punuin ang buffer + 10 extra
-      html += `<tr>
-        <td><b>${p.itemCode}</b></td>
-        <td>${p.itemName}</td>
-        <td style="color:#ef4444; font-weight:bold;">${stock} ${p.wholeUOM}</td>
-        <td>${limit} ${p.wholeUOM}</td>
-        <td><b style="color:#059669;">Order: ${recommended}</b></td>
-        <td><button class="btn btn-sm btn-primary" onclick="alert('Sent to PO Drafts!')">Generate PR</button></td>
-      </tr>`;
-    }
+  const open = {};
+  try { (await db.collection('vendor_pos').limit(300).get()).forEach(d => { const po = d.data(); if (/received|cancel|reject|closed|paid|void/i.test(String(po.status || ''))) return; (po.items || []).forEach(i => { open[i.productId || i.itemCode] = po.poNumber || d.id; }); }); } catch (e) {}
+  const list = typeof apByCompany === 'function' ? apByCompany() : adminProductsList;
+  autoPrState.open = open;
+  autoPrState.rows = list.filter(p => p.active !== false && parseFloat(p.stockWhole || 0) <= parseFloat(p.bufferLimit || 5)).map(p => {
+    const stock = parseFloat(p.stockWhole || 0), limit = parseFloat(p.bufferLimit || 5), po = open[p.id] || open[p.sapCode || p.id] || '';
+    return { id: p.id, code: p.sapCode || p.itemCode || p.id, name: p.itemName, uom: p.wholeUOM || 'Whole', stock, limit, qty: Math.max(1, Math.ceil((limit - stock) + 10)), cost: parseFloat(p.wholePrice || 0), sup: String(p.supplier || '').trim(), po, on: !po };
+  }).sort((a, b) => (!a.sup - !b.sup) || a.sup.localeCompare(b.sup) || String(a.name).localeCompare(String(b.name)));
+  autoPrDraw();
+}
+function autoPrDraw() {
+  const tbody = document.getElementById('admin-auto-pr-tbody'); if (!tbody) return;
+  const R = autoPrState.rows;
+  if (!R.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #10b981; padding: 1.5rem;">✅ All items are above buffer limit.</td></tr>'; return; }
+  const E = typeof srchEsc === 'function' ? srchEsc : (v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+  const peso = n => '₱' + (+n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let h = '', cur = null;
+  R.forEach((r, i) => {
+    if (r.sup !== cur) { cur = r.sup; const tot = R.filter(x => x.sup === cur && x.on).reduce((a, x) => a + x.qty * x.cost, 0), n = R.filter(x => x.sup === cur && x.on).length;
+      h += `<tr style="background:#f1f5f9;"><td colspan="5"><b>🚚 ${cur ? E(cur) : 'Walang supplier (itakda sa Products Master)'}</b> <small style="color:#64748b;">${n} napili · ${peso(tot)}</small></td><td colspan="2" style="text-align:right;">${cur ? `<button class="btn btn-sm btn-primary" onclick="autoPrMake(decodeURIComponent('${encodeURIComponent(cur)}'))" ${n ? '' : 'disabled'}>📝 Gumawa ng Draft PO</button>` : ''}</td></tr>`; }
+    h += `<tr style="${r.po ? 'opacity:.65;' : ''}"><td><input type="checkbox" ${r.on ? 'checked' : ''} ${r.sup ? '' : 'disabled'} onchange="autoPrTick(${i},this.checked)" style="width:1.2rem;height:1.2rem;"></td><td><b>${E(r.code)}</b><br><small>${E(r.name)}</small>${r.po ? `<br><small style="color:#b45309;">⚠ may bukas nang PO: ${E(r.po)}</small>` : ''}</td><td style="color:#ef4444;font-weight:bold;">${r.stock} ${E(r.uom)}</td><td>${r.limit} ${E(r.uom)}</td><td><input type="number" min="1" step="any" value="${r.qty}" style="width:5rem;" onchange="autoPrQty(${i},this.value)"> ${E(r.uom)}</td><td>${peso(r.cost)}</td><td style="text-align:right;"><b>${peso(r.qty * r.cost)}</b></td></tr>`;
   });
-  
-  if (counter === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #10b981; padding: 1.5rem;">✅ All items are above buffer limit.</td></tr>';
-  } else {
-    tbody.innerHTML = html;
-  }
+  tbody.innerHTML = h;
+}
+function autoPrTick(i, v) { if (autoPrState.rows[i]) autoPrState.rows[i].on = !!v; autoPrDraw(); }
+function autoPrQty(i, v) { const r = autoPrState.rows[i]; if (r) r.qty = Math.max(0, parseFloat(v) || 0) || 1; autoPrDraw(); }
+async function autoPrMake(sup) {
+  const L = autoPrState.rows.filter(r => r.sup === sup && r.on && r.qty > 0); if (!L.length) { alert('Walang napiling item.'); return; }
+  const total = L.reduce((a, r) => a + r.qty * r.cost, 0);
+  if (!await uiConfirm(`Gumawa ng Draft PO para kay ${sup} (${L.length} item, ₱${total.toLocaleString('en-PH', { minimumFractionDigits: 2 })})? Mase-save ito bilang DRAFT sa Purchase Orders — puwede mo pang baguhin bago i-submit for approval.`)) return;
+  const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null, poNum = 'VPO-' + Date.now().toString().slice(-6), today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  try {
+    await db.collection('vendor_pos').doc(poNum).set({ poNumber: poNum, vendorName: sup, orderDate: today, items: L.map(r => ({ productId: r.id, itemCode: r.code, itemName: r.name, uomText: r.uom, uomType: 'whole', qty: r.qty, unitCost: r.cost, subtotal: r.qty * r.cost })), totalAmount: total, status: 'Draft', approvals: {}, source: 'auto-pr', createdBy: u ? (u.name || u.email) : 'Admin', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    try { await logSystemAction('AUTO_PR_PO', `Auto-PR: gumawa ng Draft PO ${poNum} para kay ${sup}. Total: ₱${total}`); } catch (e) {}
+    alert(`✅ Na-save ang ${poNum} bilang DRAFT. Buksan sa 📝 Purchase Orders para i-review at i-submit for approval.`);
+    loadAutoPR();
+  } catch (e) { alert('Error: ' + e.message); }
 }
 
 // ========================================================
