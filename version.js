@@ -5,8 +5,13 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.1.4';
+  var VERSION = '1.1.5';
   var LOG = [
+    { v: '1.1.5', d: '2026-12-04', n: [
+      '⭐ Feedback: may "Mag-rate ng karanasan" sa Table Portal (bituin para sa kabuuan/pagkain/serbisyo + komento). Sa POS, ⭐ Feedback tab para sa manager: average, mababang rating, "Naasikaso na".',
+      '📰 Daily Summary tab: isang pindot na buod ng araw (benta, vs nakaraang linggo, refund/void, channel, top items, feedback) — kopyahin o ibahagi sa Messenger/Viber.',
+      'Kailangang i-publish ang bagong firestore.rules (pos_feedback, pos_waitlist).'
+    ] },
     { v: '1.1.4', d: '2026-12-04', n: [
       '🕒 Waitlist tab sa POS: pila ng walk-in (pangalan, pax, tantiya ng hintay), tawag, i-upo sa table, umalis, average na hintay.',
       'Database backup: kasama na ang mga bagong POS collection (Z-reads, refunds, audit, service charge, incentives, gift cards). Kailangang i-publish ang bagong firestore.rules (pos_waitlist).'

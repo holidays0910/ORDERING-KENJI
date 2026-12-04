@@ -7,6 +7,10 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.1.5 — 2026-12-04
+- ⭐ Customer feedback (`pos_feedback`) mula sa table.html + Feedback tab.
+- 📰 Daily Summary (copy/share).
+
 ## 1.1.4 — 2026-12-04
 - 🕒 Waitlist (`pos_waitlist`) sa POS.
 - Backup: dinagdag ang pos_zreads/refunds/audit/birlock/svcruns/incentives/giftcards/tasks.
