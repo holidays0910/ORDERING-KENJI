@@ -1,12 +1,77 @@
 {
-  "firestore": { "rules": "firestore.rules" },
-  "hosting": {
-    "public": ".",
-    "cleanUrls": false,
-    "ignore": ["firebase.json", "firestore.rules", ".*", "**/.*", "**/node_modules/**", "*.gs", "*.md", "*_test.js"],
-    "headers": [
-      { "source": "**/*.@(html|js|css|json)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-      { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }] }
-    ]
-  }
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": [
+    {
+      "public": ".",
+      "cleanUrls": false,
+      "ignore": [
+        "firebase.json",
+        "firestore.rules",
+        ".*",
+        "**/.*",
+        "**/node_modules/**",
+        "*.gs",
+        "*.md",
+        "*_test.js"
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(html|js|css|json)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
+          "source": "/sw.js",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, must-revalidate"
+            }
+          ]
+        }
+      ],
+      "site": "kusina-erp"
+    },
+    {
+      "public": ".",
+      "cleanUrls": false,
+      "ignore": [
+        "firebase.json",
+        "firestore.rules",
+        ".*",
+        "**/.*",
+        "**/node_modules/**",
+        "*.gs",
+        "*.md",
+        "*_test.js"
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(html|js|css|json)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
+          "source": "/sw.js",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, must-revalidate"
+            }
+          ]
+        }
+      ],
+      "site": "ordering-kenji"
+    }
+  ]
 }
