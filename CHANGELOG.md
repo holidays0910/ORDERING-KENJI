@@ -7,6 +7,10 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.1.1 — 2026-12-04
+- Messenger: toggle para itago/ipakita ang online status sa profile.
+- Recipe: babala sa case/box na inventory unit na walang pc-per-case conversion.
+
 ## 1.1.0 — 2026-12-03
 - ⭐ Menu Engineering: Stars/Plowhorses/Puzzles/Dogs (Kasavana–Smith) mula sa benta at cost; walang bagong Firestore rules.
 

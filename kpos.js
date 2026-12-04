@@ -259,7 +259,8 @@ function pxIngWarn(g) {
   if (st === 'juice' && !(+g.yield > 0)) return 'Lagyan ng "ml na nakukuha" bawat 1 ' + (g.invUnit || 'unit') + '.';
   if (st === 'cooked' && !(+g.yield > 0)) return 'Lagyan ng Yield (luto ÷ hilaw, hal. 2.4).';
   if (g.unit === 'pc' && k !== 'c' && !(+g.pcG > 0)) return 'Lagyan ng bigat ng 1 buo (g) para ma-convert sa ' + (g.invUnit || 'inventory unit') + '.';
-  if (st !== 'juice' && !(+g.toInv > 0)) return 'Lagyan ng conversion sa inventory unit.'; return '';
+  if (st !== 'juice' && !(+g.toInv > 0)) return 'Lagyan ng conversion sa inventory unit.';
+  if (g.unit === 'pc' && k === 'c' && !/^(pc|pcs|piece|pieces|each|ea|unit|units)$/i.test(String(g.invUnit || '').trim()) && !(+g.toInv > 1)) return 'Ang inventory unit ay "' + (g.invUnit || '') + '" — ilagay sa Conversion kung ilang piraso ang laman ng 1 ' + (g.invUnit || 'unit') + ' (hal. 24). Kung 1 lang, 1 buong ' + (g.invUnit || 'unit') + ' ang mababawas bawat benta.'; return '';
 }
 function pxIngPv(i) {
   const g = PX_ME.ings[i], el = document.getElementById('pm-pv' + i); if (!el) return; if (g.batch) { pxBatchPv(g, el); pxCostBox(); return; } const w = pxIngWarn(g), per = pxIngInv(g, 1);
@@ -279,7 +280,7 @@ function pxIngCard(g, i) {
   <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:end;margin-top:.3rem;">
    ${un === 'pc' ? `<div>${pxLbl('Bigat ng 1 buo (g)', 'hal. 1 apple ≈ 180 g. Kung "pc" din ang inventory unit, iwanang blangko.')}${inp('pcG', g.pcG, 90, 'hal. 180')}</div>` : ''}
    ${st === 'cooked' ? `<div>${pxLbl('Yield (luto ÷ hilaw)', 'hal. kanin: 1 kg hilaw → 2.4 kg luto = 2.4')}${inp('yield', g.yield, 90, '2.4')}</div>` : ''}
-   ${st === 'juice' ? `<div>${pxLbl('ml na nakukuha bawat 1 ' + pxE(iu) + ' ng hilaw', 'hal. 1 kg apple → 500 ml juice = 500')}${inp('yield', g.yield, 110, '500')}</div>` : `<div>${pxLbl('Conversion: 1 ' + pxE(iu) + ' = ? ' + pxE(mu), 'hal. 1 kg = 1000 g. Awtomatiko na sa kg/g/L/ml/pc.')}${inp('toInv', g.toInv, 90, '1000')}</div>`}
+   ${st === 'juice' ? `<div>${pxLbl('ml na nakukuha bawat 1 ' + pxE(iu) + ' ng hilaw', 'hal. 1 kg apple → 500 ml juice = 500')}${inp('yield', g.yield, 110, '500')}</div>` : `<div>${pxLbl('Conversion: 1 ' + pxE(iu) + ' = ? ' + pxE(mu), 'hal. 1 kg = 1000 g. Awtomatiko na sa kg/g/L/ml. Para sa case/box/pack: ilagay kung ilang piraso ang laman (hal. 1 case = 24 pc).')}${inp('toInv', g.toInv, 90, '1000')}</div>`}
   </div>
   ${PX_ME && !PX_ME.batch && !g.batch ? `<div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.3rem;border-top:1px dashed #cbd5e1;padding-top:.3rem;"><label><input type="checkbox" ${g.rm ? 'checked' : ''} onchange="pxIngSet(${i},'rm',this.checked,1)"> ✂️ Puwedeng ipatanggal ng customer</label>${g.rm ? `<label><input type="checkbox" ${g.rmCut !== false ? 'checked' : ''} onchange="pxIngSet(${i},'rmCut',this.checked,1)"> 💸 Ibawas sa presyo</label>${g.rmCut !== false ? `<span>₱<input type="number" step="0.01" min="0" value="${+g.rmPrice || 0}" style="width:90px;" onchange="pxIngSet(${i},'rmPrice',this.value)"></span>` : '<small style="color:#64748b;">(walang bawas — hindi lang ilalagay sa kusina/inventory)</small>'}` : ''}</div>` : ''}
   <div id="pm-pv${i}" style="margin-top:.3rem;font-size:.8rem;background:#f0fdf4;border-radius:.3rem;padding:.25rem .4rem;"></div></div>`;
