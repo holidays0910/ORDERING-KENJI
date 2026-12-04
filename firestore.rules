@@ -734,6 +734,7 @@ function birLocked(d) { return exists(/databases/$(database)/documents/pos_birlo
 match /pos_birlock/{id} { allow read: if active(); allow create: if isAdmin(); allow delete: if isSuperAdmin(); }
 match /pos_zreads/{id} { allow read: if active(); allow create: if staffSite(request.resource.data); allow delete: if isAdmin() && !birLocked(resource.data); }
 match /pos_refunds/{id} { allow read: if active(); allow create: if staffSite(request.resource.data); allow delete: if isAdmin() && !birLocked(resource.data); }
+match /pos_waitlist/{id} { allow read: if staffSite(resource.data); allow create: if staffSite(request.resource.data); allow update: if staffSite(resource.data); allow delete: if isAdmin(); }
 match /pos_svcruns/{id} { allow read: if isAdmin() || posOk() || (isBranch() && siteGuard(resource.data.get('site', ''))); allow create: if staffSite(request.resource.data) && !exists(/databases/$(database)/documents/pos_svcruns/$(id)); allow delete: if isAdmin(); }
 match /pos_audit/{id} { allow read: if isAdmin() || posOk(); allow create: if staffSite(request.resource.data); allow delete: if isAdmin() && !birLocked(resource.data); }
 match /pos_pubstat/{id} { allow get: if true; allow list: if active(); allow create, update: if staffSite(request.resource.data); allow delete: if posOk() || isBranch(); }
