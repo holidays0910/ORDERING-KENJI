@@ -154,8 +154,21 @@ async function atTable(){const tn=M.tables[TB];document.getElementById('sub').te
  acts();
  ['w','b'].forEach(k=>sub(db.collection('pos_pcalls').doc(CK(k)),d=>{cs[k]=d.exists?d.data():null;acts()}));
  sub(db.collection('pos_pubbill').doc(BK()),d=>drawBill(d.exists?d.data():null));
- document.getElementById('more').innerHTML=(ST&&ST.rsvOn!==false?'<div class="sec"><button class="go s" id="rv">📅 Mag-reserve ng ibang oras</button></div>':'');
+ document.getElementById('more').innerHTML='<div class="sec"><button class="go s" id="fbb">⭐ Mag-rate ng karanasan</button><div id="fbf"></div></div>'+(ST&&ST.rsvOn!==false?'<div class="sec"><button class="go s" id="rv">📅 Mag-reserve ng ibang oras</button></div>':'');
+ const fb=document.getElementById('fbb');if(fb)fb.onclick=()=>feedback(fb);
  const r=document.getElementById('rv');if(r)r.onclick=()=>{location.href='table.html?p='+encodeURIComponent(PK)+'&k='+encodeURIComponent(TK)}}
+
+function feedback(btn){let done=false;try{done=localStorage.getItem('fb_'+PK+'_'+TB+'_'+new Date().toDateString())}catch(e){}
+ const f=document.getElementById('fbf');if(done){f.innerHTML='<p style="text-align:center;margin:.5rem 0">Salamat po sa inyong feedback! 💛</p>';btn.style.display='none';return}
+ btn.style.display='none';const R={food:0,svc:0,all:0};
+ const row=(k,l)=>'<div style="margin:.5rem 0"><b>'+l+'</b><div data-r="'+k+'" style="font-size:2rem;letter-spacing:.2rem;cursor:pointer">'+[1,2,3,4,5].map(n=>'<span data-n="'+n+'" style="color:#cbd5e1">★</span>').join('')+'</div></div>';
+ f.innerHTML=row('all','Kabuuang karanasan')+row('food','Pagkain')+row('svc','Serbisyo')+'<textarea id="fbc" maxlength="300" rows="3" placeholder="May gusto po ba kayong sabihin? (optional)" style="width:100%;padding:.5rem;border-radius:.5rem;border:1px solid var(--bd);background:var(--card);color:var(--fg)"></textarea><input id="fbn" maxlength="40" placeholder="Pangalan o cellphone (optional, para matawagan po kayo)" style="width:100%;padding:.5rem;margin-top:.4rem;border-radius:.5rem;border:1px solid var(--bd);background:var(--card);color:var(--fg)"><div class="err" id="fbe"></div><button class="go" id="fbs">Ipadala</button>';
+ f.querySelectorAll('[data-r]').forEach(d=>d.onclick=e=>{const n=+(e.target.dataset||{}).n;if(!n)return;R[d.dataset.r]=n;d.querySelectorAll('span').forEach(x=>x.style.color=+x.dataset.n<=n?'#f59e0b':'#cbd5e1')});
+ document.getElementById('fbs').onclick=async()=>{const er=document.getElementById('fbe');er.textContent='';if(!R.all){er.textContent='Pumili po ng bituin para sa kabuuang karanasan.';return}
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,20).padEnd(20,'x');
+  try{await db.collection('pos_feedback').doc(id).set({company:M.company||'',site:M.site||'',pk:PK,tok:TK,tableId:TB,tableName:String(M.tables[TB]).slice(0,40),all:R.all,food:R.food,svc:R.svc,comment:document.getElementById('fbc').value.trim().slice(0,300),who:document.getElementById('fbn').value.trim().slice(0,40),handled:false,date:new Date(Date.now()+8*3600000).toISOString().slice(0,10),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   try{localStorage.setItem('fb_'+PK+'_'+TB+'_'+new Date().toDateString(),'1')}catch(e){}f.innerHTML='<p style="text-align:center;margin:.5rem 0">Maraming salamat po! 💛</p>'}
+  catch(e){er.textContent='Hindi naipadala — subukan ulit po.'}}}
 let BILL=null;
 async function drawBill(b){BILL=b;const el=document.getElementById('bill');if(!el)return;
  if(!b||b.open===false){el.innerHTML='<div class="sec"><h3>🧾 Account ng table</h3><small>Wala pang bukas na account sa table na ito. Kapag na-seat ka na ng staff, lalabas dito ang mga order mo.</small></div>';return}
