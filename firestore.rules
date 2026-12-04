@@ -58,8 +58,8 @@ function userLevel(m) {
 return tempOn(m) ? me().tempPerms[m]
 : ('permissions' in me() && m in me().permissions ? me().permissions[m] : null);
 }
-function level(m) { return userLevel(m) != null ? userLevel(m) : roleLevel(m); }
-function canView(m) { return isAdmin() || (activeAny() && (level(m) == 'view' || level(m) == 'edit')); }
+function level(m) { return tempOn(m) ? me().tempPerms[m] : ('permissions' in me() && m in me().permissions ? me().permissions[m] : roleLevel(m)); }
+function canView(m) { return isAdmin() || (activeAny() && level(m) in ['view', 'edit']); }
 function canEdit(m) { return isAdmin() || (activeAny() && level(m) == 'edit'); }
 function canStock() {
 return isStaff() || canEdit('products') || canEdit('manufacturing') || canEdit('purchase_orders')
