@@ -7,6 +7,9 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.1.2 — 2026-12-04
+- POS recipe: ang inventory unit at cost ay kinukuha na sa SAP Whole:Loose (case → piraso), hindi na manual.
+
 ## 1.1.1 — 2026-12-04
 - Messenger: toggle para itago/ipakita ang online status sa profile.
 - Recipe: babala sa case/box na inventory unit na walang pc-per-case conversion.

@@ -5,8 +5,11 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.1.1';
+  var VERSION = '1.1.2';
   var LOG = [
+    { v: '1.1.2', d: '2026-12-04', n: [
+      'Recipe: awtomatiko na ang "1 case = ? pc" mula sa SAP (No. of Items per Purchase Unit / Whole:Loose). Sa Coke na case ang bili, PC na ang inventory unit at cost bawat piraso — hindi na kailangang mano-manong lagyan ng 24.'
+    ] },
     { v: '1.1.1', d: '2026-12-04', n: [
       'Messenger: toggle na "🟢 Ipakita na online ako" sa sariling profile (itago ang green na bilog at huling online).',
       'Recipe: babala kapag case/box ang inventory unit pero 1 pa rin ang conversion (hal. Coke: 1 case = 24 pc).'

@@ -223,7 +223,7 @@ const pxSearchBox = (sel, ph) => `<input type="search" placeholder="${pxE(ph || 
 
 /* ================= MENU (admin) ================= */
 let PX_SAP = null;
-async function pxSap() { if (PX_SAP && PX_SAP.co === pxCo()) return PX_SAP.list; let l = []; try { const s = await db.collection('sap_items').where('company', '==', pxCo()).get(); s.forEach(d => { const x = d.data(); if (x.active !== false) l.push({ code: String(x.itemCode || ''), name: String(x.itemName || ''), invUnit: x.invUom || x.purchUom || 'kg', cost: (+x.lastPrice || 0) / (+x.perPurchase || 1) }); }); } catch (e) {} l.sort((a, b) => a.name.localeCompare(b.name)); PX_SAP = { co: pxCo(), list: l }; return l; }
+async function pxSap() { if (PX_SAP && PX_SAP.co === pxCo()) return PX_SAP.list; let l = []; try { const s = await db.collection('sap_items').where('company', '==', pxCo()).get(); s.forEach(d => { const x = d.data(); if (x.active !== false) { const cv = +x.conv > 1 ? +x.conv : (+x.perPurchase > 1 ? +x.perPurchase : 1), pu = String(x.purchUom || '').toUpperCase(), lu = x.looseUOM || (x.invUom && String(x.invUom).toUpperCase() !== pu ? x.invUom : 'PC'); l.push({ code: String(x.itemCode || ''), name: String(x.itemName || ''), invUnit: cv > 1 ? lu : (x.invUom || x.purchUom || 'kg'), cost: (+x.lastPrice || 0) / cv, per: cv, whole: x.purchUom || '' }); } }); } catch (e) {} l.sort((a, b) => a.name.localeCompare(b.name)); PX_SAP = { co: pxCo(), list: l }; return l; }
 async function pxMenuView() {
   await pxSap();
   const all = PX.menu.filter(m => !m.eventId && !m.batch), f = PX.mfil || 'all', cats = [...new Set(all.map(m => m.category || 'Iba pa'))].sort(), mc = PX.mcat || '', isAct = m => m.active !== false;
