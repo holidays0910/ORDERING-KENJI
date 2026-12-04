@@ -5,8 +5,12 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.1.7';
+  var VERSION = '1.1.8';
   var LOG = [
+    { v: '1.1.8', d: '2026-12-04', n: [
+      'Bagong itsura: login na parang order docket sa ilalim ng rail, bagong font (Bricolage Grotesque + Public Sans), kulay tile/ink/saffron, patag na card at button. Nasa style.css kaya sabay-sabay sa lahat ng page; ang 🎨 Kulay ng ERP ay gumagana pa rin.',
+      'GitHub Action: auto-deploy ng firestore.rules (kailangan ng FIREBASE_SERVICE_ACCOUNT at FIREBASE_PROJECT_ID secrets).'
+    ] },
     { v: '1.1.7', d: '2026-12-04', n: [
       '🔳 QR Ph na may halaga: Setup → QR Ph (i-paste ang sariling merchant QR Ph ng negosyo). Sa pagbabayad na QR Ph, may "Ipakita ang QR sa customer" na may eksaktong halaga ng bill. Walang gateway/server/bayad; ang cashier pa rin ang magkukumpirma ng bayad at maglalagay ng reference no.'
     ] },

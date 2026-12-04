@@ -5,7 +5,7 @@
 // ==========================================================================
 async function loadSystemBranding() {
   const localName = localStorage.getItem('kusina_brand_name') || 'KusinaERP';
-  const localSub = localStorage.getItem('kusina_brand_subtitle') || 'Secured Enterprise Portal (Firebase Auth & Firestore)';
+  const localSub = (localStorage.getItem('kusina_brand_subtitle') || '').replace('Secured Enterprise Portal (Firebase Auth & Firestore)','') || 'Benta, imbentaryo, payroll at operasyon ng bawat branch.';
   const localLogo = localStorage.getItem('kusina_brand_logo') || '';
   const localTin = localStorage.getItem('kusina_brand_tin') || '';
   const localAddr = localStorage.getItem('kusina_brand_address') || '';
@@ -55,7 +55,7 @@ async function loadSystemBranding() {
 function applyBrandingToUI(brandName, brandSubtitle, brandLogo = null, brandTin = '', brandAddress = '', brandContact = '', poChecker = '', poCheckerTitle = '', poApprover = '', poApproverTitle = '') {
   const currentLogo = brandLogo !== null ? brandLogo : (localStorage.getItem('kusina_brand_logo') || '');
   const currentName = brandName || localStorage.getItem('kusina_brand_name') || 'KusinaERP';
-  const currentSub = brandSubtitle || localStorage.getItem('kusina_brand_subtitle') || 'Secured Enterprise Portal (Firebase Auth & Firestore)';
+  const currentSub = brandSubtitle || (localStorage.getItem('kusina_brand_subtitle') || '').replace('Secured Enterprise Portal (Firebase Auth & Firestore)','') || 'Benta, imbentaryo, payroll at operasyon ng bawat branch.';
   const currentTin = brandTin || localStorage.getItem('kusina_brand_tin') || '';
   const currentAddr = brandAddress || localStorage.getItem('kusina_brand_address') || '';
   const currentContact = brandContact || localStorage.getItem('kusina_brand_contact') || '';
@@ -182,7 +182,7 @@ async function saveSystemBranding() {
   const saveBtn = document.querySelector('button[onclick="saveSystemBranding()"]');
 
   const brandName = (inputName ? inputName.value.trim() : '') || 'KusinaERP';
-  const brandSubtitle = (inputSub ? inputSub.value.trim() : '') || 'Secured Enterprise Portal (Firebase Auth & Firestore)';
+  const brandSubtitle = (inputSub ? inputSub.value.trim() : '') || 'Benta, imbentaryo, payroll at operasyon ng bawat branch.';
   const brandTin = inputTin ? inputTin.value.trim() : '';
   const brandAddr = inputAddr ? inputAddr.value.trim() : '';
   const brandContact = inputContact ? inputContact.value.trim() : '';

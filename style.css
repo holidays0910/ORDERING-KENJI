@@ -13,14 +13,14 @@
    Ang <body> ng bawat page ay may class: page-admin | page-branch | page-commissary.
    Developer Credit: Programmed by Renz Aldrin Gomez, 2026.
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:wght@400;500;600;700&display=swap');
 
 
 :root {
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --secondary: #64748b;
-  --secondary-hover: #475569;
+  --primary: #1e3a32;
+  --primary-hover: #132a23;
+  --secondary: #55645d;
+  --secondary-hover: #34423c;
   --success: #10b981;
   --success-hover: #059669;
   --danger: #ef4444;
@@ -28,15 +28,15 @@
   --warning: #f59e0b;
   --warning-hover: #d97706;
   
-  --bg-color: #f8fafc;
-  --card-bg: #ffffff;
-  --text-main: #0f172a;
-  --text-muted: #64748b;
+  --bg-color: #eaeee9;
+  --card-bg: #fafbf9;
+  --text-main: #16231e;
+  --text-muted: #5b6a63;
   
-  --sidebar-bg: #ffffff;
+  --sidebar-bg: #f4f6f3;
   --sidebar-width: 260px;
   
-  --border-color: #e2e8f0;
+  --border-color: #d3dad4;
   --radius-sm: 0.375rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
@@ -51,7 +51,7 @@
 button, input, select, textarea { font-family: inherit; }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--bg-color);
   color: var(--text-main);
   min-height: 100vh;
@@ -533,7 +533,7 @@ body.page-branch .modal-content, body.page-commissary .modal-content, body.page-
   top: 3px;
   width: 48px;
   height: 48px;
-  background: #2563eb;
+  background: var(--primary);
   color: #fff;
   border-radius: 50%;
   display: flex;
@@ -798,3 +798,31 @@ tr.inv-flash { animation: invflash 1.4s ease; }
 /* Iwasan ang auto-zoom ng iOS/Android kapag nag-tap sa input/dropdown (kailangan ≥16px ang font) */
 @media (pointer: coarse) { input, select, textarea, .ss-input { font-size: 16px !important; } }
 input, select, textarea { touch-action: manipulation; }
+
+
+/* ==========================================================================
+   DESIGN v2 — tahimik, patag, restaurant-grade. Isang accent (saffron) para sa focus at active lang.
+   Display: Bricolage Grotesque · UI: Public Sans · Walang shadow-hover; border ang naghihiwalay.
+   ========================================================================== */
+:root { --ink: #16231e; --saffron: #d9a42b; --tile: #eaeee9; --paper: #fafbf9; --steel: #aab4ae; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --font-display: 'Bricolage Grotesque', 'Public Sans', system-ui, sans-serif; }
+h1, h2, h3, .card-title, .brand-header-title { font-family: var(--font-display); letter-spacing: -0.01em; }
+.card { box-shadow: none; border: 1px solid var(--border-color); transition: none; }
+.card:hover { box-shadow: none; }
+.card-title { font-weight: 700; }
+.btn { border-radius: var(--radius-sm); transition: background-color .15s, border-color .15s, color .15s; }
+.btn-primary { background-color: var(--primary); color: #fff; box-shadow: none; }
+.btn-primary:hover { background-color: var(--primary-hover); box-shadow: none; }
+.btn-secondary { background-color: transparent; border: 1px solid var(--steel); color: var(--text-main); }
+.btn-secondary:hover { background-color: rgba(22, 35, 30, .06); color: var(--text-main); }
+.btn-google { box-shadow: none; border-color: var(--steel); }
+:is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--saffron); outline-offset: 2px; }
+input[type="text"], input[type="number"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], input[type="tel"], input[type="search"], textarea, select { border-color: var(--steel); background-color: #fff; }
+input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(217, 164, 43, .35); outline: none; }
+.menu-item:hover, .menu-item.active { background-color: rgba(22, 35, 30, .06); color: var(--ink); border-right: 0; box-shadow: inset 3px 0 0 var(--saffron); }
+.modal-content { border-radius: var(--radius-lg); }
+.app-footer { background: transparent; border-top: 1px solid var(--border-color); color: var(--text-muted); }
+.app-footer b { color: var(--text-main); }
+.divider { color: var(--text-muted); text-transform: none; letter-spacing: 0; }
+.divider::before, .divider::after { border-bottom-color: var(--border-color); }
+.btn-success, .btn-danger, .btn-warning { box-shadow: none; }
+.btn-success:hover, .btn-danger:hover, .btn-warning:hover { box-shadow: none; }

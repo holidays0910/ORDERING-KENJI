@@ -77,24 +77,40 @@
       });
     })();
   </script>
+<style>
+  body.page-login { display: flex; flex-direction: column; align-items: center; min-height: 100vh; background: var(--tile); }
+  .rail { position: fixed; inset: 0 0 auto 0; height: 12px; background: linear-gradient(#c9d1cc, #9aa59f 60%, #b3bcb6); border-bottom: 1px solid #8a958f; z-index: 2; }
+  .stage { flex: 1; width: 100%; display: flex; align-items: flex-start; justify-content: center; padding: 12px 1rem 1rem; }
+  .docket-wrap { width: 100%; max-width: 420px; filter: drop-shadow(0 1px 0 var(--steel)) drop-shadow(0 10px 14px rgba(22,35,30,.12)); animation: dkDrop .45s cubic-bezier(.2,.8,.2,1) both; }
+  .docket { background: var(--paper); padding: 1.9rem 1.9rem 3rem; --z: 18px; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--z) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--z) 100%; }
+  .dk-head { display: flex; align-items: center; gap: .8rem; }
+  .dk-mark { flex: none; width: 44px; height: 44px; }
+  .dk-name { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.05; letter-spacing: -.02em; color: var(--ink); margin: 0; }
+  .dk-sub { color: var(--text-muted); font-size: .9rem; line-height: 1.45; margin: .9rem 0 0; max-width: 34ch; }
+  .dk-tear { border: 0; border-top: 2px dashed var(--steel); margin: 1.4rem -.4rem 1.4rem; }
+  .docket .form-group { margin-bottom: 1rem; }
+  .docket label { font-weight: 600; font-size: .85rem; color: var(--text-main); }
+  .docket .btn { width: 100%; padding: .75rem 1rem; font-size: 1rem; }
+  .dk-foot { text-align: left; margin-top: 1rem; font-size: .88rem; color: var(--text-muted); }
+  .dk-foot a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .login-aux { text-align: center; padding: .5rem 1rem 1rem; }
+  @keyframes dkDrop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .docket-wrap { animation: none; } }
+  @media (max-width: 480px) { .docket { padding: 1.5rem 1.2rem 2.8rem; } }
+</style>
 </head>
-<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #0f172a;">
+<body class="page-login">
+  <div class="rail"></div>
+  <main class="stage">
 
-  <div class="card" style="max-width: 440px; width: 100%; margin: 1rem; padding: 2rem;">
-    <div style="text-align: center; margin-bottom: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
-      <!-- Dynamic Logo Image na ididisplay kung meron -->
-      <img class="brand-logo-img" style="max-height: 80px; display: none; object-fit: contain; margin-bottom: 8px;" alt="Company Logo" />
-      
-      <!-- Icon fallback kung walang logo -->
-      <div id="default-brand-icon" style="font-size: 2rem;">🍳</div>
-      
-      <h2 style="color: #1e293b; font-size: 1.6rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
-        <span class="brand-header-title" id="brand-header-title">KusinaERP</span>
-      </h2>
-      <p style="color: #64748b; font-size: 0.85rem; font-weight: 500; max-width: 320px; margin: 0; line-height: 1.4;" class="brand-header-subtitle" id="brand-header-subtitle">
-        Secured Enterprise Portal (Firebase Auth & Firestore)
-      </p>
+  <div class="docket-wrap"><div class="docket">
+    <div class="dk-head">
+      <img class="brand-logo-img" style="max-height: 56px; display: none; object-fit: contain;" alt="Company Logo" />
+      <svg id="default-brand-icon" class="dk-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="19" cy="22" r="15" fill="#16231e"/><circle cx="19" cy="22" r="10.5" fill="none" stroke="#fafbf9" stroke-width="1.5" opacity=".55"/><circle cx="19" cy="22" r="4.5" fill="#d9a42b"/><rect x="32" y="20.2" width="11" height="3.6" rx="1.8" fill="#16231e"/></svg>
+      <h1 class="dk-name"><span class="brand-header-title" id="brand-header-title">KusinaERP</span></h1>
     </div>
+    <p class="dk-sub brand-header-subtitle" id="brand-header-subtitle">Benta, imbentaryo, payroll at operasyon ng bawat branch.</p>
+    <hr class="dk-tear">
 
     <!-- Alert / Status Banner -->
     <div id="auth-status-msg" style="display: none; padding: 0.75rem; border-radius: 0.375rem; font-size: 0.85rem; margin-bottom: 1rem; line-height: 1.4;"></div>
@@ -107,25 +123,25 @@
         <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z"/>
         <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/>
       </svg>
-      Sign in with Google Account
+      Mag-sign in gamit ang Google
     </button>
 
-    <div class="divider">O GAMITIN ANG EMAIL AT PASSWORD</div>
+    <div class="divider">o gamitin ang email</div>
 
     <!-- Email/Password Section -->
     <div id="login-section">
       <div class="form-group">
-        <label>Email Address</label>
-        <input type="email" id="login-email" placeholder="user@company.com" autocomplete="username">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" placeholder="pangalan@kumpanya.com" autocomplete="username">
       </div>
       <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" autocomplete="current-password">
       </div>
-      <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;" onclick="handleEmailLogin(event)">Sign In with Email</button>
+      <button type="button" class="btn btn-primary" style="margin-top: 0.5rem;" onclick="handleEmailLogin(event)">Mag-sign in</button>
       
-      <p style="text-align: center; margin-top: 1rem; font-size: 0.85rem; color: #64748b;">
-        Wala pang account? <a href="javascript:void(0)" style="color: #2563eb; font-weight: 600;" onclick="toggleAuthForm(true)">Mag-register dito</a>
+      <p class="dk-foot">
+        Wala pang account? <a href="javascript:void(0)" onclick="toggleAuthForm(true)">Mag-register</a>
       </p>
     </div>
 
@@ -150,10 +166,11 @@
       <button type="button" class="btn btn-success" style="width: 100%; margin-top: 0.5rem;" onclick="handleRegister(event)">Submit Registration</button>
       
       <p style="text-align: center; margin-top: 1rem; font-size: 0.85rem; color: #64748b;">
-        May account na? <a href="javascript:void(0)" style="color: #2563eb; font-weight: 600;" onclick="toggleAuthForm(false)">Bumalik sa Login</a>
+        May account na? <a href="javascript:void(0)" onclick="toggleAuthForm(false)">Bumalik sa Login</a>
       </p>
     </div>
-  </div>
+  </div></div>
+  </main>
 
   <script src="firebase-config.js"></script>
   <script>
@@ -399,8 +416,8 @@
     }
   </script>
 
-  <div style="text-align: center; margin-top: 1rem;">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="checkAndTriggerAppUpdate()" style="font-size: 0.75rem; color: #64748b;">
+  <div class="login-aux">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="checkAndTriggerAppUpdate()" style="font-size: 0.75rem; color: var(--text-muted);">
         🔄 I-update ang App (Reload Latest)
       </button>
     </div>
