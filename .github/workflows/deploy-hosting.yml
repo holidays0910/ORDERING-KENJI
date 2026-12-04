@@ -1,0 +1,34 @@
+name: Deploy website to Firebase Hosting
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['firestore.rules', '*.md', '.github/**', '*.gs']
+  workflow_dispatch:
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Deploy hosting
+        run: |
+          [ -n "$SA_JSON" ] && [ -n "$PROJECT_ID" ] || { echo "Missing secrets"; exit 1; }
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          ok=0
+          for i in 1 2 3; do
+            if npx -y firebase-tools@13 deploy --only hosting --project "$PROJECT_ID" --non-interactive > "$RUNNER_TEMP/h.log" 2>&1; then ok=1; tail -6 "$RUNNER_TEMP/h.log"; break; fi
+            echo "Attempt $i failed"; tail -12 "$RUNNER_TEMP/h.log"; sleep 30
+          done
+          rm -f "$RUNNER_TEMP/sa.json"
+          [ "$ok" = 1 ]
