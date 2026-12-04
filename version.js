@@ -5,8 +5,11 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.1.6';
+  var VERSION = '1.1.7';
   var LOG = [
+    { v: '1.1.7', d: '2026-12-04', n: [
+      '🔳 QR Ph na may halaga: Setup → QR Ph (i-paste ang sariling merchant QR Ph ng negosyo). Sa pagbabayad na QR Ph, may "Ipakita ang QR sa customer" na may eksaktong halaga ng bill. Walang gateway/server/bayad; ang cashier pa rin ang magkukumpirma ng bayad at maglalagay ng reference no.'
+    ] },
     { v: '1.1.6', d: '2026-12-04', n: [
       '🎉 Promo engine: Setup → Promos (admin). % o ₱ off ayon sa araw, oras (kasama overnight), petsa, kategorya at minimum gastos. Lalabas sa cashier bilang button sa discount; kusang nagre-recompute kapag nagbago ang cart. Hindi puwedeng isabay sa Senior/PWD; hindi sakop ang noDisc na item.'
     ] },

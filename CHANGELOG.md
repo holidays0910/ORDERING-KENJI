@@ -7,6 +7,9 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.1.7 — 2026-12-04
+- 🔳 QR Ph na may halaga (kqrph.js): EMV QR mula sa sariling merchant QR, CRC16 na tama; manual pa rin ang kumpirmasyon.
+
 ## 1.1.6 — 2026-12-04
 - 🎉 Promo engine (`cfg.promos` sa pos_setup); walang bagong rules.
 
