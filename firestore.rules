@@ -32,13 +32,13 @@ return isSuperAdmin() && request.resource.data.get('sched', '') != '' && request
 && (get(/databases/$(database)/documents/chats/$(cid)).data.type != 'dm' || dmAllowed(get(/databases/$(database)/documents/chats/$(cid)).data.members))
 && (!('announce' in get(/databases/$(database)/documents/chats/$(cid)).data) || get(/databases/$(database)/documents/chats/$(cid)).data.announce != true || get(/databases/$(database)/documents/chats/$(cid)).data.createdBy == request.resource.data.from);
 }
-function isAdmin() { return active() && roleText().matches('.*(admin|accounting|head).*'); }
+function isAdmin() { return activeAny() && roleText().matches('.*(admin|accounting|head).*'); }
 function isCommissary() {
-return active() && !roleText().matches('.*(admin|accounting|head).*')
+return activeAny() && !roleText().matches('.*(admin|accounting|head).*')
 && roleText().matches('.*(commi|kitchen|plant).*');
 }
 function isBranch() {
-return active() && !roleText().matches('.*(admin|accounting|head).*')
+return activeAny() && !roleText().matches('.*(admin|accounting|head).*')
 && !roleText().matches('.*(commi|kitchen|plant).*')
 && roleText().matches('.*(branch|store|outlet).*');
 }
