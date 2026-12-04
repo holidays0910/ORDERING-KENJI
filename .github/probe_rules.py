@@ -23,6 +23,25 @@ print("cuts",len(cuts),"first match line",fi[:1])
 base=fn_end[-1] if fn_end else 3
 t("functions-only",  "\n".join(L[:base+1])+"\n}}")
 n=len(cuts)
-for k in (0.1,0.25,0.5,0.75):
-    i=cuts[int(n*k)]
-    t("prefix%d%%"%int(k*100),"\n".join(L[:i+1])+"\n}}")
+prev=0
+for k in (0.5,0.55,0.6,0.65,0.7,0.72):
+    j=cuts[int(n*k)]
+    t("prefix%d%%"%int(k*100),"\n".join(L[:j+1])+"\n}}")
+# each match block alone with functions
+fe=base
+blocks=[]
+for a,b in zip(cuts,cuts[1:]):
+    pass
+import collections
+st=collections.OrderedDict()
+for i in cuts:
+    if i<=fe: continue
+    pass
+# time functions + slices of 20 blocks
+sl=[i for i in cuts if i>fe]
+head="\n".join(L[:fe+1])
+for a in range(0,len(sl),40):
+    seg=sl[a:a+40]
+    if len(seg)<2: break
+    lo=seg[0-1] if False else (sl[a-1] if a>0 else fe)
+    t("slice%d-%d"%(a,a+len(seg)),head+"\n"+"\n".join(L[lo+1:seg[-1]+1])+"\n}}")
