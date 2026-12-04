@@ -7,6 +7,9 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.1.6 — 2026-12-04
+- 🎉 Promo engine (`cfg.promos` sa pos_setup); walang bagong rules.
+
 ## 1.1.5 — 2026-12-04
 - ⭐ Customer feedback (`pos_feedback`) mula sa table.html + Feedback tab.
 - 📰 Daily Summary (copy/share).

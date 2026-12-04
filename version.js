@@ -5,8 +5,11 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.1.5';
+  var VERSION = '1.1.6';
   var LOG = [
+    { v: '1.1.6', d: '2026-12-04', n: [
+      '🎉 Promo engine: Setup → Promos (admin). % o ₱ off ayon sa araw, oras (kasama overnight), petsa, kategorya at minimum gastos. Lalabas sa cashier bilang button sa discount; kusang nagre-recompute kapag nagbago ang cart. Hindi puwedeng isabay sa Senior/PWD; hindi sakop ang noDisc na item.'
+    ] },
     { v: '1.1.5', d: '2026-12-04', n: [
       '⭐ Feedback: may "Mag-rate ng karanasan" sa Table Portal (bituin para sa kabuuan/pagkain/serbisyo + komento). Sa POS, ⭐ Feedback tab para sa manager: average, mababang rating, "Naasikaso na".',
       '📰 Daily Summary tab: isang pindot na buod ng araw (benta, vs nakaraang linggo, refund/void, channel, top items, feedback) — kopyahin o ibahagi sa Messenger/Viber.',
