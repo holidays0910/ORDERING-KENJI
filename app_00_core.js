@@ -514,7 +514,7 @@ async function loadFirestoreUsers() {
           </td>
           <td>
             ${lockRow ? '<small>🔒 Super Admin lang</small>' : `<button class="btn btn-sm btn-primary" onclick="saveUserRole('${email}')">💾 I-save</button>
-            <div style="display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.3rem;"><button class="btn btn-sm btn-secondary" title="Palitan ang pangalan" onclick="usrRename('${email}')">✏️</button><button class="btn btn-sm btn-secondary" title="Padalhan ng password reset email" onclick="usrResetPw('${email}')">🔑 Reset</button><button class="btn btn-sm btn-secondary" title="Pilitin magpalit ng password sa susunod na login" onclick="usrForcePw('${email}')">🔒 Force</button><button class="btn btn-sm btn-danger" title="Burahin ang user" onclick="usrDelete('${email}')">🗑️</button></div>${data.mustChangePw ? '<small style="color:#b45309;">⏳ Papalitan ang password sa next login</small>' : ''}`}
+            <div style="display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.3rem;"><button class="btn btn-sm btn-secondary" title="Palitan ang pangalan" onclick="usrRename('${email}')">✏️</button><button class="btn btn-sm btn-secondary" title="Padalhan ng password reset email" onclick="usrResetPw('${email}')">🔑 Reset</button><button class="btn btn-sm btn-secondary" title="I-reset ang trusted device / session (nawalan ng cellphone)" onclick="usrResetDevices('${email}')">📱</button><button class="btn btn-sm btn-secondary" title="Pilitin magpalit ng password sa susunod na login" onclick="usrForcePw('${email}')">🔒 Force</button><button class="btn btn-sm btn-danger" title="Burahin ang user" onclick="usrDelete('${email}')">🗑️</button></div>${data.mustChangePw ? '<small style="color:#b45309;">⏳ Papalitan ang password sa next login</small>' : ''}`}
           </td>
         </tr>
       `;
@@ -630,6 +630,7 @@ async function usrOpen(email) {
       <button class="btn btn-primary" onclick="usrOpenSave('${em}')">💾 I-save</button>
       <button class="btn btn-secondary" onclick="arCloseModal();switchAdminView('security');setTimeout(()=>{const u=(acUsersList||[]).find(x=>x.email==='${em}');if(u&&typeof acPickUser==='function')acPickUser(u);},1500)">🛠️ Special access</button>
       <button class="btn btn-secondary" onclick="arCloseModal();usrResetPw('${em}')">🔑 Reset password</button>
+      <button class="btn btn-secondary" onclick="arCloseModal();usrResetDevices('${em}')">📱 I-reset ang trusted device</button>
       <button class="btn btn-secondary" onclick="arCloseModal();usrForcePw('${em}')">🔒 Force new password</button>
       <button class="btn btn-danger" onclick="arCloseModal();usrDelete('${em}')">🗑️ Delete</button></div>`);
   } catch (e) { alert('Error: ' + e.message); }
@@ -656,6 +657,18 @@ async function usrRename(email) {
     try { await logSystemAction('USER_RENAMED', `${email}: ${d.name || ''} → ${nm}`); } catch (e) {}
     loadFirestoreUsers();
   } catch (e) { alert('Error: ' + e.message); }
+}
+async function usrResetDevices(email) {
+  try {
+    email = String(email || '').toLowerCase(); const d = await usrGet(email); if (!d) { alert('Wala ang user.'); return; }
+    const me0 = String((getCurrentUser() || {}).email || '').toLowerCase(), selfSA = email === me0 && superAdminState.emails.includes(me0);
+    const why = selfSA ? '' : usrCanManage(email, d); if (why) { alert(why); return; }
+    if (!(await uiConfirm(`I-reset ang trusted device at lahat ng naka-login na device ni ${email}? Mala-log out ang lahat ng device niya. Sa susunod na login niya, ang device na iyon ang magiging bagong trusted device. Gamitin ito kung nawala o ninakaw ang cellphone niya (at i-reset din ang password niya kung kailangan).`))) return;
+    const sn = await db.collection('login_devices').where('email', '==', email).get(); let n = 0;
+    for (const x of sn.docs) { await x.ref.delete(); n++; }
+    try { await logSystemAction('USER_DEVICES_RESET', email + ' (' + n + ' device)'); } catch (e) {}
+    alert(`✅ Na-reset ang ${n} device ni ${email}. Puwede na siyang mag-login sa bagong device; iyon ang magiging trusted device niya.`);
+  } catch (e) { alert('Hindi nagawa: ' + e.message); }
 }
 async function usrResetPw(email) {
   try {
