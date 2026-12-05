@@ -11,6 +11,7 @@
 <head>
   <script src="theme.js"></script>
   <script src="klang.js" defer></script>
+  <script src="kcaptcha.js"></script>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -289,6 +290,7 @@
         return;
       }
 
+      if (!(await kcaptcha.require('login'))) { showStatus('Kailangang masagutan ang puzzle para makapag-login.'); return; }
       if (auth && auth.signInWithEmailAndPassword) {
         showStatus('Sinusuri ang account...', false);
         try {
@@ -393,6 +395,7 @@
         return;
       }
 
+      if (!(await kcaptcha.require('register'))) { showStatus('Kailangang masagutan ang puzzle para makapag-register.'); return; }
       if (auth && auth.createUserWithEmailAndPassword) {
         try {
           await auth.createUserWithEmailAndPassword(email, pass);

@@ -7,6 +7,10 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.2.1 — 2026-12-05
+- 🧩 kcaptcha.js: slide-puzzle CAPTCHA sa login/register; lockout 1 min pagkatapos ng 6 maling subok.
+- Bill: ID number + pangalan required bago mag-print ng Senior/PWD/Tax-Exempt; maliit na subtotal; preview samples may Dine-in/Take-out.
+
 ## 1.2.0 — 2026-12-05
 - 🌐 Language (Tagalog/English) sa ⋮ menu — klang.js, diksyunaryo-based; hindi binabago ang data.
 

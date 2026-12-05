@@ -5,8 +5,9 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.2.0';
+  var VERSION = '1.2.1';
   var LOG = [
+    { v: '1.2.1', d: '2026-12-05', n: ['🧩 Slide-puzzle CAPTCHA sa Login at Register (sariling gawa)', 'Print preview: may Dine-in/Take-out na sa sample ng bawat format', 'Bill: kailangan ng ID number at pangalan bago i-print ang Senior/PWD/Tax-Exempt; maliit na subtotal ng Dine-in/Take-out']},
     { v: '1.2.0', d: '2026-12-05', n: ['🌐 Wika / Language sa ⋮ menu: Tagalog o English bawat account (awtomatikong salin ng mga label at mensahe)', 'Kitchen ticket: Dine-in/Take-out label lalabas lang kung may ganoong item; hiwalay kapag halo']},
     { v: '1.1.9', d: '2026-12-05', n: ['POS: Dine-in/Take-out bawat item at label sa kitchen ticket; hiwalay na bill kapag halo', 'POS: 👤 customer number bawat item (hanggang pax) para sa split bill', 'POS: Senior/PWD/Tax-Exempt discount — check/uncheck kung sino ang kumain ng alin', 'Gabay sa Course (C1/C2/C3) at 🔥 Fire', 'LST: nakikita na ang laman ng dropdown at time boxes', 'Tickets: 📎 larawan (camera/gallery) at video hanggang 30s']},
     { v: '1.1.8', d: '2026-12-04', n: [
