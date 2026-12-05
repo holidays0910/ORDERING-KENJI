@@ -47,5 +47,20 @@
     });
     return busy;
   }
-  window.kcaptcha = { require: require };
+  /* Adaptive: hindi laging may puzzle. Walang puzzle kung napatunayan na ang email na ito sa device na ito sa nakaraang 24 oras
+     at wala pang sunod-sunod na pagkabigo. May puzzle kung bago/expired, o kung 3+ maling login sa loob ng 10 minuto,
+     o 8+ subok sa loob ng 10 minuto. Ang register ay laging may puzzle. (Bilang ng subok ay bawat device/browser.) */
+  var TR = 'k_cap_trust', AT = 'k_cap_att', DAY = 86400000, WIN = 600000;
+  function jget(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function att() { var n = Date.now(); return jget(AT, []).filter(function (a) { return n - a.t < WIN; }); }
+  function need(kind, email) {
+    if (kind === 'register') return true; var a = att(), bad = a.filter(function (x) { return !x.ok; }).length;
+    if (bad >= 3 || a.length >= 8) return true; var t = jget(TR, {})[String(email || '').toLowerCase()]; return !(t && Date.now() - t < DAY);
+  }
+  function note(ok) { var a = att(); a.push({ t: Date.now(), ok: !!ok }); jset(AT, a.slice(-20)); }
+  async function gate(kind, email) { if (!need(kind, email)) return true; return require(kind); }
+  function fail() { note(false); }
+  function success(email) { var t = jget(TR, {}), n = Date.now(); Object.keys(t).forEach(function (k) { if (n - t[k] > DAY) delete t[k]; }); t[String(email || '').toLowerCase()] = n; jset(TR, t); jset(AT, []); }
+  window.kcaptcha = { require: require, gate: gate, need: need, fail: fail, success: success };
 })();

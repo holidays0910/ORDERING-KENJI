@@ -290,7 +290,7 @@
         return;
       }
 
-      if (!(await kcaptcha.require('login'))) { showStatus('Kailangang masagutan ang puzzle para makapag-login.'); return; }
+      if (!(await kcaptcha.gate('login', email))) { showStatus('Kailangang masagutan ang puzzle para makapag-login.'); return; }
       if (auth && auth.signInWithEmailAndPassword) {
         showStatus('Sinusuri ang account...', false);
         try {
@@ -300,9 +300,10 @@
           try { userCred = await auth.signInWithEmailAndPassword(email, pass); }
           catch (err) {
             const bad = /wrong-password|invalid-credential|invalid-login|user-not-found/i.test(err.code || err.message || '');
-            if (bad) { const lk = await secFailed(email, 'Maling password'); showStatus('Login Failed: Mali ang email o password.' + (lk ? ' <br>🚫 Na-lock ang account ng ' + lk + ' minuto.' : '')); return; }
+            if (bad) { kcaptcha.fail(); const lk = await secFailed(email, 'Maling password'); showStatus('Login Failed: Mali ang email o password.' + (lk ? ' <br>🚫 Na-lock ang account ng ' + lk + ' minuto.' : '')); return; }
             throw err;
           }
+          kcaptcha.success(userCred.user.email);
           await processUserSession(userCred.user.email, userCred.user.displayName || email, false);
         } catch (err) {
           showStatus('Login Failed: ' + err.message);
@@ -395,7 +396,7 @@
         return;
       }
 
-      if (!(await kcaptcha.require('register'))) { showStatus('Kailangang masagutan ang puzzle para makapag-register.'); return; }
+      if (!(await kcaptcha.gate('register', email))) { showStatus('Kailangang masagutan ang puzzle para makapag-register.'); return; }
       if (auth && auth.createUserWithEmailAndPassword) {
         try {
           await auth.createUserWithEmailAndPassword(email, pass);
