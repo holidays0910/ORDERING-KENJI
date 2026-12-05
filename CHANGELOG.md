@@ -7,6 +7,10 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.1.9 — 2026-12-05
+- POS: Dine-in/Take-out bawat item + label sa kitchen ticket + hiwalay na settle; 👤 customer number (pax) para sa split bill; per-item Senior/PWD/Tax-Exempt; gabay sa Course/Fire.
+- LST: nakikita na ang dropdown/time fields. Tickets: 📎 larawan at video (30s) — nakasave sa Firestore (tk_media).
+
 ## 1.1.8 — 2026-12-04
 - Design v2 (login docket, fonts, tokens sa style.css); auto-deploy rules workflow.
 

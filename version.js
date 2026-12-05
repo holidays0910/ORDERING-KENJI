@@ -5,8 +5,9 @@
    Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
    Sa bawat bagong bersyon: palitan ang VERSION at idagdag sa TAAS ng LOG (at sa CHANGELOG.md). */
 (function () {
-  var VERSION = '1.1.8';
+  var VERSION = '1.1.9';
   var LOG = [
+    { v: '1.1.9', d: '2026-12-05', t: ['POS: Dine-in/Take-out bawat item at label sa kitchen ticket; hiwalay na bill kapag halo', 'POS: 👤 customer number bawat item (hanggang pax) para sa split bill', 'POS: Senior/PWD/Tax-Exempt discount — check/uncheck kung sino ang kumain ng alin', 'Gabay sa Course (C1/C2/C3) at 🔥 Fire', 'LST: nakikita na ang laman ng dropdown at time boxes', 'Tickets: 📎 larawan (camera/gallery) at video hanggang 30s']},
     { v: '1.1.8', d: '2026-12-04', n: [
       'Bagong itsura: login na parang order docket sa ilalim ng rail, bagong font (Bricolage Grotesque + Public Sans), kulay tile/ink/saffron, patag na card at button. Nasa style.css kaya sabay-sabay sa lahat ng page; ang 🎨 Kulay ng ERP ay gumagana pa rin.',
       'GitHub Action: auto-deploy ng firestore.rules (kailangan ng FIREBASE_SERVICE_ACCOUNT at FIREBASE_PROJECT_ID secrets).'

@@ -621,6 +621,11 @@ allow update: if canEdit('tickets')
 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['assignee','col','doneAt','comments','log','updatedAt']));
 allow delete: if isAdmin() || canEdit('tickets');
 }
+match /tk_media/{id} {
+allow read: if activeAny() && exists(/databases/$(database)/documents/tk_tickets/$(resource.data.ticket)) && (canView('tickets') || get(/databases/$(database)/documents/tk_tickets/$(resource.data.ticket)).data.requester == myEmail() || get(/databases/$(database)/documents/tk_tickets/$(resource.data.ticket)).data.assignee == myEmail());
+allow create: if activeAny() && request.resource.data.by == myEmail() && request.resource.data.keys().hasOnly(['ticket','by','at','seq','kind','mime','parts','i','d']) && request.resource.data.d is string && request.resource.data.d.size() < 760000 && request.resource.data.kind in ['img','vid'];
+allow delete: if isAdmin() || canEdit('tickets') || (activeAny() && resource.data.by == myEmail());
+}
 match /pc_weeks/{id} { allow read: if isAdmin() || isBranch() || canView('prime'); allow write: if isAdmin() || isBranch() || canEdit('prime'); }
 match /pc_setup/{id} { allow read: if active(); allow write: if isAdmin(); }
 match /pc_rates/{id} { allow read: if active(); allow write: if isAdmin(); }
