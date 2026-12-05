@@ -37,6 +37,7 @@ function buildTicket(job) {
     const wr = (s, w) => String(s).length <= w ? [String(s)] : wrap(s, w);
     (t.lines || []).forEach(l => { const o = typeof l === 'string' ? { t: l } : l; align(o.c ? 1 : 0);
       if (o.img && o.img.b64) { const d = Buffer.from(o.img.b64, 'base64'), bpr = Math.ceil(o.img.w / 8); put(GS, 0x76, 0x30, 0, bpr & 255, bpr >> 8, o.img.h & 255, o.img.h >> 8); B.push(d); return; }
+      if (Array.isArray(o.sm)) { put(ESC, 0x4d, 1); const cb = Math.floor(cols * 4 / 3), x1 = ascii(o.sm[0]), x2 = ascii(o.sm[1]); txt(x1 + ' '.repeat(Math.max(1, cb - x1.length - x2.length)) + x2); put(ESC, 0x4d, 0); return; }
       const w = Math.max(1, Math.min(8, o.big ? 2 : +o.w || 1)), h = Math.max(1, Math.min(8, o.big ? 2 : +o.h || 1)); bold(o.b ? 1 : 0); if (w > 1 || h > 1) size(w, h);
       wr(o.t === '' ? ' ' : (o.t == null ? '' : o.t), Math.floor(cols / w)).forEach(x => txt(x === ' ' ? '' : x)); if (w > 1 || h > 1) size(1, 1); });
     bold(0); align(0); if (t.type === 'receipt' && t.reroute && t.reroute.length) { txt(''); txt('(Nilipat mula sa: ' + t.reroute.join('; ') + ')'); } txt(''); txt(''); txt(''); put(GS, 0x56, 0x42, 0x00); const r1 = Buffer.concat(B), nr = Math.max(1, Math.min(5, +job.copies || 1)); return Buffer.concat(Array(nr).fill(r1)); }

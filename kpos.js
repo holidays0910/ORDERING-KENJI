@@ -605,7 +605,7 @@ function pxReceiptHtml(s, reprint, ov) {
   return `<html><head><meta charset="utf-8"><title>${pxE(s.no)}</title><style>@page{margin:2mm}body{font-family:monospace;font-size:12px;width:${w};margin:0 auto;color:#000}table{width:100%;border-collapse:collapse}td{padding:1px 0;vertical-align:top}hr{border:0;border-top:1px dashed #000;margin:4px 0}.c{text-align:center}.sg{border-bottom:1px solid #000;height:46px;margin-top:6px}</style></head><body>
   <div class="c"><b>${pxE(inf.legal || (c.header || '').split('\n')[0] || s.siteName)}</b><br>${inf.trade && inf.trade !== inf.legal ? pxE(inf.trade) + '<br>' : ''}${pxE(inf.address || '')}${inf.address ? '<br>' : ''}${inf.tin ? pxE((inf.vstat === 'NON-VAT' ? 'NON-VAT Reg. TIN: ' : 'VAT Reg. TIN: ') + inf.tin) + '<br>' : ''}${inf.contact ? pxE(inf.contact) + '<br>' : ''}${pxE((c.header || '').split('\n').filter(Boolean).join(' · '))}<hr><b>${pxBH(s).t}</b>${pxBH(s).sub ? '<br><small>' + pxBH(s).sub + '</small>' : ''}</div><hr>
   ${pxBH(s).no}${pxE(s.no)}${pxE(pxBR(reprint))}<br>Petsa: ${pxE(new Date(s.atMs || Date.now()).toLocaleString('en-PH'))}<br>Cashier: ${pxE(s.cashier)}${s.tableName ? '<br>Table: ' + pxE(s.tableName) + (s.pax ? ' · ' + s.pax + ' pax' : '') + (s.billCount > 1 ? ' · Bill ' + s.billNo + '/' + s.billCount : '') : ''}${s.channel && s.channel !== 'dine' ? '<br>Channel: ' + pxE(s.chName) + (s.platRef ? ' #' + pxE(s.platRef) : '') : ''}${s.eventName ? '<br>Event: ' + pxE(s.eventName) : ''}<hr>
-  <table>${pxChItems(s.items).map(l => l._s ? `<tr><td><i>Subtotal ${pxE(l._s)}</i></td><td style="text-align:right;"><i>${pxM(l.amt)}</i></td></tr>` : l._h ? `<tr><td colspan="2"><b>— ${pxE(l._h)} —</b></td></tr>` : `<tr><td colspan="2">${pxE(l.name)}</td></tr>` + row('&nbsp;&nbsp;' + (+(+l.qty).toFixed(3)) + ' x ' + pxM(l.price), pxM(l.qty * l.price))).join('')}</table><hr>
+  <table>${pxChItems(s.items).map(l => l._s ? `<tr style="font-size:.7rem;color:#555;"><td><i>Subtotal ${pxE(l._s)}</i></td><td style="text-align:right;"><i>${pxM(l.amt)}</i></td></tr>` : l._h ? `<tr><td colspan="2"><b>— ${pxE(l._h)} —</b></td></tr>` : `<tr><td colspan="2">${pxE(l.name)}</td></tr>` + row('&nbsp;&nbsp;' + (+(+l.qty).toFixed(3)) + ' x ' + pxM(l.price), pxM(l.qty * l.price))).join('')}</table><hr>
   <table>${row('Subtotal', pxM(s.gross))}${s.pc && s.pc.sc ? row('Senior 20%', '-' + pxM(s.pc.sc)) : ''}${s.pc && s.pc.pwd ? row('PWD 20%', '-' + pxM(s.pc.pwd)) : ''}${s.pc && s.pc.disc ? row(pxE(s.disc.label), '-' + pxM(s.pc.disc)) : ''}${s.pc && s.pc.comp ? row('Complimentary', '-' + pxM(s.pc.comp)) : ''}${s.disc && s.disc.type === 'taxex' ? row('Tax-Exempt (walang VAT)', '') : ''}${s.svc && s.svcShown ? row('Service Charge', pxM(s.svc)) : ''}${row('TOTAL', 'P' + pxM(s.total), true)}</table>${vatBlock}<hr>
   <table>${modes}${s.change ? row('Sukli', pxM(s.change)) : ''}</table>
   ${s.disc && ['senior', 'pwd', 'taxex'].includes(s.disc.type) ? `<hr>${pxE(s.disc.label)}<br>${s.disc.id ? 'ID: ' + pxE(s.disc.id) + '<br>' : ''}${s.disc.name ? 'Pangalan: ' + pxE(s.disc.name) : ''}` : ''}
@@ -1391,7 +1391,7 @@ function pxStmtSale(lines, D, o) {
 }
 const pxNoDisc = () => ({ type: 'none', elig: '', pct: '', id: '', name: '' });
 async function pxPrintBill(tabId, billId) { // mula sa Split/Settlement screen
-  const t = PX.tabs.find(x => x.id === tabId); if (!t || !PX_SP) return; const b = PX_SP.bills.find(x => x.id === billId); if (!b || !b.lines.length) return; const idx = PX_SP.bills.indexOf(b);
+  const t = PX.tabs.find(x => x.id === tabId); if (!t || !PX_SP) return; const b = PX_SP.bills.find(x => x.id === billId); if (!b || !b.lines.length) return; if (pxIdMissing(b.disc)) { pxAlert(pxIdMsg(b.disc)); return; } const idx = PX_SP.bills.indexOf(b);
   const sale = pxStmtSale(b.lines, b.disc || pxNoDisc(), { tab: t, no: 'BILL-' + t.tableName + (PX_SP.bills.length > 1 ? '-' + (idx + 1) : ''), billNo: idx + 1, billCount: PX_SP.bills.length });
   await pxPrintReceipt(sale); b.printedMs = Date.now(); b.printCount = (b.printCount || 0) + 1; pxSpRender();
 }
@@ -1403,8 +1403,10 @@ async function pxPrintBillAll(tabId) { // mula sa table view (bago pa mag-split)
 }
 const pxBillSig = () => JSON.stringify([PX.cart.map(l => [l.id, l.price, l.qty]), [PX.disc.type, PX.disc.id, PX.disc.pct, PX.disc.elig, PX.disc.amt || '', PX.disc.name || ''], pxChan()]);
 let pxNeedBill = () => PX.cfg.printBillFirst !== false && PX.cart.length && PX.billSig !== pxBillSig();
+const pxIdMissing = d => d && ['senior', 'pwd', 'taxex'].includes(d.type) && (!String(d.id || '').trim() || !String(d.name || '').trim());
+const pxIdMsg = d => '⚠️ Ilagay muna ang ID number at pangalan sa ID (' + ({ senior: 'Senior', pwd: 'PWD', taxex: 'Tax-Exempt' }[d.type] || 'discount') + ') bago i-print ang bill.';
 async function pxBillPrintNow() { // bago mag-settle: kasama ang kasalukuyang discount at presyo
-  if (!PX.cart.length) return; const c = PX.ctx, bill = c && c.mode === 'bill', t = bill ? (pxCtxTab() || {}) : null;
+  if (!PX.cart.length) return; if (pxIdMissing(PX.disc)) { pxAlert(pxIdMsg(PX.disc)); return; } const c = PX.ctx, bill = c && c.mode === 'bill', t = bill ? (pxCtxTab() || {}) : null;
   const ch = pxChan(), sale = pxStmtSale(PX.cart, PX.disc, bill ? { tab: t, no: 'BILL-' + t.tableName + (c.billCount > 1 ? '-' + c.billNo : ''), billNo: c.billNo, billCount: c.billCount } : { no: 'BILL-' + new Date().toTimeString().slice(0, 5).replace(':', '') });
   if (!bill && ch !== 'dine') { sale.channel = ch; sale.chName = PX_CH[ch].n; sale.platRef = PX_CH[ch].app ? PX.chanRef : ''; }
   await pxPrintReceipt(sale); PX.billSig = pxBillSig();
@@ -1517,6 +1519,7 @@ function pxLinesHtml(L, cols, o) {
   const body = L.map(l => {
     if (typeof l === 'string') l = { t: l };
     if (l.img) return `<div style="text-align:center;margin:3px 0;">${l.src ? `<img src="${l.src}" style="width:${l.img.w * cw / 8 * 1.0}px;max-width:100%;image-rendering:pixelated;">` : ''}</div>`;
+    if (l.sm) return `<div style="width:${cols * cw}px;display:flex;justify-content:space-between;font:10px/12px monospace;color:#444;"><span>${esc(l.sm[0])}</span><span>${esc(l.sm[1])}</span></div>`;
     const w = l.big ? 2 : l.w || 1, h = l.big ? 2 : l.h || 1, c = !!l.c;
     return pxWrapLn(l.t === '' ? ' ' : l.t, Math.floor(cols / w)).map(x => `<div style="width:${cols * cw}px;height:${14.4 * h}px;"><div style="font:${l.b ? 'bold ' : ''}${12 * h}px/${14.4 * h}px monospace;width:${cols * cw * h / w}px;transform:scaleX(${w / h});transform-origin:0 0;white-space:pre;text-align:${c ? 'center' : 'left'};">${esc(x === ' ' ? '' : x)}</div></div>`).join('');
   }).join('');
@@ -1558,7 +1561,7 @@ function pxOctoLines(s, reprint, cols) {
   const cust = (s.member && s.member.name) || (s.disc && s.disc.name) || ''; if (B.showCustomer && cust) ctr('Customer:' + cust); if (B.showIssuedBy) ctr('Issued By:' + (s.cashier || '')); ln('');
   const qw = 3, aw = 10, uw = 10, nw = Math.max(8, cols - qw - aw - uw - 3); 
   L.push({ t: ('Qty Item').padEnd(qw + 1 + nw) + 'Unit Price'.padStart(uw) + ' ' + 'Amount'.padStart(aw - 1) }); ln('');
-  pxChItems(s.items).forEach(l => { if (l._s) { L.push({ t: pxPad('  Subtotal ' + l._s, pxM(l.amt), cols) }); return; } if (l._h) { L.push({ t: '-- ' + l._h + ' --', b: true }); return; } const q = String(+(+l.qty).toFixed(3)), nm = pxWrapLn(l.name, nw); L.push({ t: q.padStart(qw) + ' ' + nm[0].padEnd(nw) + m(l.price).padStart(uw) + ' ' + m(l.qty * l.price).padStart(aw - 1) }); nm.slice(1).forEach(x => ln(' '.repeat(qw + 1) + x)); }); ln('');
+  pxChItems(s.items).forEach(l => { if (l._s) { L.push({ t: pxPad('  Subtotal ' + l._s, pxM(l.amt), cols), sm: ['  Subtotal ' + l._s, pxM(l.amt)] }); return; } if (l._h) { L.push({ t: '-- ' + l._h + ' --', b: true }); return; } const q = String(+(+l.qty).toFixed(3)), nm = pxWrapLn(l.name, nw); L.push({ t: q.padStart(qw) + ' ' + nm[0].padEnd(nw) + m(l.price).padStart(uw) + ' ' + m(l.qty * l.price).padStart(aw - 1) }); nm.slice(1).forEach(x => ln(' '.repeat(qw + 1) + x)); }); ln('');
   const sc = pcx.sc || 0, pw = pcx.pwd || 0, dc = pcx.disc || 0, cp = pcx.comp || 0, svc = pcx.svc || 0, due = pxR2((s.total || 0) - svc), ded = Math.max(0, pxR2((s.gross || 0) - sc - pw - dc - cp - due)), full = pxR2(nonV ? 0 : (s.vatAmt || 0) + ded);
   const ind = t => '  ' + t; lr(ind('Sub Total with VAT'), m(s.gross)); if (ded > 0) lr(ind('VAT Deduction'), '-' + m(ded)); lr(ind('Price Exclude VAT'), m(pxR2((s.gross || 0) - full)));
   if (sc) lr(ind('Less: Senior Discount'), '-' + m(sc)); if (pw) lr(ind('Less: PWD Discount'), '-' + m(pw)); if (dc) lr(ind('Less: ' + ((s.disc || {}).label || 'Discount')), '-' + m(dc)); if (cp) lr(ind('Complimentary'), '-' + m(cp));
