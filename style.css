@@ -826,3 +826,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow
 .divider::before, .divider::after { border-bottom-color: var(--border-color); }
 .btn-success, .btn-danger, .btn-warning { box-shadow: none; }
 .btn-success:hover, .btn-danger:hover, .btn-warning:hover { box-shadow: none; }
+
+/* LST / schedule tables: kita ang laman ng dropdown at input */
+#lst-body table select, #lst-body table input[type="time"], #lst-body table input[type="number"], #lst-body table input[type="text"] { padding: 0.25rem 0.35rem !important; min-height: 34px; font-size: 0.82rem !important; color: var(--text-main) !important; text-overflow: clip; }
+#lst-body table select { min-width: 132px !important; max-width: none !important; width: auto !important; padding-right: 1.4rem !important; }
+#lst-body table input[type="time"] { min-width: 108px !important; width: auto !important; }
+#lst-body table input[type="number"] { min-width: 46px !important; }
