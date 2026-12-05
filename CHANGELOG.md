@@ -7,6 +7,9 @@
 - Maliliit na ayos lang (typo, kulay) ay hindi nagpapalit ng bersyon.
 - Palitan ang `VERSION` at `LOG` sa `version.js` at idagdag dito sa taas.
 
+## 1.2.0 — 2026-12-05
+- 🌐 Language (Tagalog/English) sa ⋮ menu — klang.js, diksyunaryo-based; hindi binabago ang data.
+
 ## 1.1.9 — 2026-12-05
 - POS: Dine-in/Take-out bawat item + label sa kitchen ticket + hiwalay na settle; 👤 customer number (pax) para sa split bill; per-item Senior/PWD/Tax-Exempt; gabay sa Course/Fire.
 - LST: nakikita na ang dropdown/time fields. Tickets: 📎 larawan at video (30s) — nakasave sa Firestore (tk_media).

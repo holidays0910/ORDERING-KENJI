@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <script src="theme.js"></script>
+  <script src="klang.js" defer></script>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -65,6 +66,7 @@
           <button class="btn btn-secondary btn-sm" id="btn-three-dots" onclick="toggleCommissaryMenu()" style="font-size: 1.25rem; line-height: 1; padding: 0.25rem 0.6rem;" title="Profile at account">⋮</button>
           <div id="commissary-dropdown-menu" class="dots-menu">
             <a class="dots-item" href="javascript:void(0)" onclick="openCommissaryProfileModal()">👤 Edit Profile</a>
+            <a class="dots-item" href="javascript:void(0)" onclick="klang.open(); if(typeof closeDotsMenus==='function') closeDotsMenus()">🌐 Language / Wika</a>
             <a class="dots-item danger" href="javascript:void(0)" onclick="logoutUser()">🚪 Logout</a>
           </div>
         </div>

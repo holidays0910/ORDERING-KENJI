@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <script src="theme.js"></script>
+  <script src="klang.js" defer></script>
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -217,6 +218,7 @@
         <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-dots" onclick="toggleAdminMenu()" style="font-size: 1.25rem; line-height: 1; padding: 0.25rem 0.6rem;" title="Profile, branding, access at setup">⋮</button>
         <div id="admin-dropdown-menu" class="dots-menu">
             <a class="dots-item" href="javascript:void(0)" onclick="openAdminProfileModal(); closeDotsMenus()">👤 Edit Profile</a>
+            <a class="dots-item" href="javascript:void(0)" onclick="klang.open(); if(typeof closeDotsMenus==='function') closeDotsMenus()">🌐 Language / Wika</a>
             <div class="dots-cat">Setup at Super User</div>
             <a class="dots-item" data-module="users" href="javascript:void(0)" onclick="switchAdminView('users'); closeDotsMenus()">🛡️ User Access</a>
             <a class="dots-item" data-module="subscriptions" href="javascript:void(0)" onclick="switchAdminView('subscriptions'); closeDotsMenus()">🔁 Subscriptions</a>
