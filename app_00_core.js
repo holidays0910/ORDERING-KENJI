@@ -317,6 +317,12 @@ function setCurrentUser(user) {
   localStorage.setItem(KERP_AUTH_KEY, JSON.stringify(user));
 }
 
+async function logoutAsk() {
+  const cart = (typeof PX !== 'undefined' && PX && PX.cart && PX.cart.length) ? '\n\n⚠️ May laman pa ang cart ng POS mo na hindi pa nababayaran.' : '';
+  const q = 'Sigurado ka bang gusto mong mag-logout?' + cart;
+  const ok = typeof uiConfirm === 'function' ? await uiConfirm(q) : confirm(q);
+  if (ok) logoutUser();
+}
 function logoutUser() {
   try { localStorage.removeItem('kerp_login_at'); } catch (e) {}
   if (typeof auth !== 'undefined' && auth && auth.signOut) {
